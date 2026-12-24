@@ -1,4 +1,4 @@
-/* BY joonoo — local prototype interactions (v0.4 · no network, no storage) */
+/* BY joonoo — local prototype interactions (v0.4.2 · no network, no storage) */
 (function () {
   'use strict';
 
@@ -46,8 +46,9 @@
     var title = esc(item.title);
     // v0.4: 이미지가 있으면 status 가 'coming'(오픈 예정)이어도 화면을 보여 줍니다 (예: 오픈 예정인 웹·랜딩 상품).
     var ready = !!item.image;
+    // v0.4.2: 승인된 상품은 실제 크몽 공개 페이지로 새 탭 이동하는 버튼으로 렌더링
     var escrow = item.kmongUrl
-      ? '<a class="escrow-chip escrow-chip--live" href="' + esc(item.kmongUrl) + '" target="_blank" rel="noopener noreferrer">크몽 안전결제 <span aria-hidden="true">↗</span></a>'
+      ? '<a class="escrow-chip escrow-chip--live" href="' + esc(item.kmongUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + title + ' — 크몽 안전결제 바로가기 (새 탭)">크몽 안전결제 바로가기 <span aria-hidden="true">↗</span></a>'
       : '<span class="escrow-chip">크몽 안전결제 · 오픈 예정</span>';
     var soonPill = item.status === 'coming' ? '<span class="pill pill--soon">오픈 예정</span>' : '';
     var idSafe = esc(item.id);
