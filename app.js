@@ -1,0 +1,675 @@
+/* BY joonoo — local prototype interactions (v0.3.1 · no network, no storage) */
+(function () {
+  'use strict';
+
+  var doc = document;
+  function $(sel, ctx) { return (ctx || doc).querySelector(sel); }
+  function $all(sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function fmtNum(n) { return Number(n).toLocaleString('ko-KR'); }
+
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
+
+  /* ======================================================================
+     1. Catalog (catalog.js) → #demos grid + category filter tabs
+     ====================================================================== */
+  var ITEMS = Array.isArray(window.BYJOONOO_CATALOG) ? window.BYJOONOO_CATALOG.slice() : [];
+  var grid = document.getElementById('catalog-grid');
+  var filterTabs = $all('.filter-tab');
+  var catalogCount = document.getElementById('catalog-count');
+  var activeFilter = 'all';
+
+  var EMPTY_STATES = {
+    'n8n·Make': {
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7.2 6h9.6M6.2 8l4.6 8M17.8 8l-4.6 8"/></svg>',
+      title: '맞춤 연동 세팅 상담 가능',
+      text: 'n8n·Make 다중 앱 연동은 공개 샘플 파일을 준비 중입니다. 샘플 파일을 확인한 뒤 필요한 흐름을 설계해 드리고, 예상 견적은 계산기에서 먼저 확인하실 수 있습니다.',
+      cta: '계산기에서 예상 견적 보기',
+      href: '#calculator'
+    }
+  };
+  var DEFAULT_EMPTY = {
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
+    title: '준비 중인 데모입니다',
+    text: '이 카테고리의 데모는 준비 중입니다. 비슷한 업무의 예상 견적은 계산기에서 확인하실 수 있습니다.',
+    cta: '계산기에서 예상 견적 보기',
+    href: '#calculator'
+  };
+
+  function catalogCardHtml(item, idx, total) {
+    var badge = esc(item.demoBadge || '가상 샘플 데이터');
+    var title = esc(item.title);
+    var ready = item.status !== 'coming' && !!item.image;
+    var escrow = item.kmongUrl
+      ? '<a class="escrow-chip escrow-chip--live" href="' + esc(item.kmongUrl) + '" target="_blank" rel="noopener noreferrer">크몽 안전결제 <span aria-hidden="true">↗</span></a>'
+      : '<span class="escrow-chip">크몽 안전결제 · 오픈 예정</span>';
+    var idSafe = esc(item.id);
+
+    var media = ready
+      ? '<div class="catalog-media">' +
+          '<div class="window window--light">' +
+            '<div class="window-bar">' +
+              '<span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
+              '<span class="window-url">' + esc(item.windowUrl || ('demo · ' + item.title)) + '</span>' +
+              '<span class="window-tag">' + badge + '</span>' +
+            '</div>' +
+            '<div class="window-body">' +
+              '<button type="button" class="shot-btn" data-lightbox data-src="' + esc(item.image) + '" data-caption="' + esc(item.caption || item.title) + '" data-alt="' + esc(item.imageAlt) + '" aria-label="' + title + ' 데모 화면 크게 보기">' +
+                '<img src="' + esc(item.image) + '" width="' + (item.imageWidth || 1800) + '" height="' + (item.imageHeight || 1060) + '" loading="lazy" alt="' + esc(item.imageAlt) + '">' +
+                '<span class="shot-btn-label" aria-hidden="true">크게 보기 ↗</span>' +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+          (item.caption ? '<p class="catalog-caption">' + esc(item.caption) + '</p>' : '') +
+        '</div>'
+      : '<div class="catalog-media catalog-media--soon"><span>데모 이미지 준비 중</span></div>';
+
+    var features = (item.features || []).map(function (f) {
+      return '<li>' + CHECK_SVG + esc(f) + '</li>';
+    }).join('');
+
+    return '' +
+      '<article class="catalog-card reveal" data-id="' + idSafe + '" data-category="' + esc(item.category) + '">' +
+        media +
+        '<div class="catalog-body">' +
+          '<div class="catalog-index">' +
+            '<span class="num">' + pad2(idx + 1) + ' / ' + pad2(total) + '</span>' +
+            '<span class="pill pill--sample">' + badge + '</span>' +
+            '<span class="catalog-cat">' + esc(item.category) + '</span>' +
+          '</div>' +
+          '<h3>' + title + '</h3>' +
+          '<p class="catalog-sub">' + esc(item.subtitle) + '</p>' +
+          '<p class="catalog-summary" id="summary-' + idSafe + '">' + esc(item.summary) + '</p>' +
+          '<ul class="catalog-features" id="features-' + idSafe + '">' + features + '</ul>' +
+          '<button type="button" class="catalog-more" data-more aria-expanded="false" aria-controls="features-' + idSafe + '">' +
+            '<span class="catalog-more-text">자세히 보기</span> <span aria-hidden="true">▾</span>' +
+          '</button>' +
+          '<p class="catalog-meta">' + esc(item.meta) + '</p>' +
+          '<dl class="catalog-specs">' +
+            '<div><dt>시작가</dt><dd>' + esc(item.priceFrom) + '</dd></div>' +
+            '<div><dt>기간</dt><dd>' + esc(item.duration) + '</dd></div>' +
+            '<div><dt>수정</dt><dd>' + esc(item.revisions) + '</dd></div>' +
+          '</dl>' +
+          '<div class="catalog-actions">' +
+            escrow +
+            '<a class="catalog-link" href="#calculator">비슷한 업무 견적 →</a>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+  }
+
+  function renderCatalog() {
+    if (!grid) return;
+    var html = ITEMS.map(function (item, i) { return catalogCardHtml(item, i, ITEMS.length); }).join('');
+    html += '<article class="catalog-empty" id="catalog-empty" hidden></article>';
+    grid.innerHTML = html;
+
+    // Tab counts (data-count in the static filter buttons)
+    filterTabs.forEach(function (tab) {
+      var key = tab.getAttribute('data-filter');
+      var count = key === 'all' ? ITEMS.length : ITEMS.filter(function (it) { return it.category === key; }).length;
+      var slot = tab.querySelector('.tab-count');
+      if (slot) slot.textContent = count;
+    });
+  }
+
+  function renderEmpty(key) {
+    var empty = document.getElementById('catalog-empty');
+    if (!empty) return;
+    var cfg = EMPTY_STATES[key] || DEFAULT_EMPTY;
+    empty.innerHTML = '' +
+      '<span class="catalog-empty-icon">' + cfg.icon + '</span>' +
+      '<p class="catalog-empty-kicker">' + esc(key) + ' · 공개 데모 0개</p>' +
+      '<h3>' + esc(cfg.title) + '</h3>' +
+      '<p>' + esc(cfg.text) + '</p>' +
+      '<a class="btn btn-dark btn-sm" href="' + esc(cfg.href) + '">' + esc(cfg.cta) + ' →</a>';
+  }
+
+  function applyFilter(key) {
+    if (!grid) return;
+    activeFilter = key;
+    filterTabs.forEach(function (tab) {
+      var on = tab.getAttribute('data-filter') === key;
+      tab.classList.toggle('is-active', on);
+      tab.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var cards = $all('.catalog-card', grid);
+    var shown = 0;
+    cards.forEach(function (card) {
+      var match = key === 'all' || card.getAttribute('data-category') === key;
+      card.hidden = !match;
+      if (match) {
+        shown++;
+        card.classList.add('in'); // never leave a filtered card at opacity 0
+      }
+    });
+    var empty = document.getElementById('catalog-empty');
+    if (empty) {
+      if (shown === 0) {
+        renderEmpty(key);
+        empty.hidden = false;
+        empty.classList.add('in');
+      } else {
+        empty.hidden = true;
+      }
+    }
+    if (catalogCount) {
+      catalogCount.textContent = (key === 'all' ? '전체' : key) + ' · 데모 ' + shown + '개' + (shown === 0 ? ' (맞춤 상담 가능)' : '');
+    }
+  }
+
+  if (grid) {
+    renderCatalog();
+    filterTabs.forEach(function (tab) {
+      tab.addEventListener('click', function () { applyFilter(tab.getAttribute('data-filter')); });
+    });
+    applyFilter('all');
+
+    // Mobile "자세히 보기" expand / collapse on catalog cards
+    grid.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-more]');
+      if (!btn) return;
+      var card = btn.closest('.catalog-card');
+      if (!card) return;
+      var open = !card.classList.contains('is-open');
+      card.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var label = btn.querySelector('.catalog-more-text');
+      if (label) label.textContent = open ? '접기' : '자세히 보기';
+    });
+  }
+
+  /* ======================================================================
+     2. Estimate calculator (#calculator) → auto-fill #diagnostic
+     ====================================================================== */
+  var CALC_TIER_META = {
+    basic: { name: '기본', en: 'Essential', sub: '소규모 자동화' },
+    standard: { name: '표준', en: 'Standard', sub: '정산·문의 자동화' },
+    advanced: { name: '고급', en: 'Advanced', sub: 'n8n·Make 통합 세팅' }
+  };
+  var CALC_TYPES = {
+    settlement: {
+      label: '정산·엑셀 취합',
+      task: '정산·마진 정리',
+      // 카탈로그 '스마트스토어·쿠팡 정산 자동화 세팅' (크몽 4호) 기준:
+      // STANDARD 149,000원 / 3일 / 수정 1회 · DELUXE 249,000원 / 5일 / 수정 2회 · PREMIUM 390,000원 / 10일 / 수정 3회
+      cells: {
+        s: { tier: 'basic', lo: 50000, hi: 100000, days: [1, 2], rev: 1 },
+        m: { tier: 'standard', lo: 149000, hi: 249000, days: [3, 5], rev: [1, 2] },
+        l: { tier: 'advanced', lo: 290000, hi: 450000, days: [7, 10], rev: 3 }
+      }
+    },
+    inquiry: {
+      label: '문의 분류·AI 초안',
+      task: '문의·메일 정리',
+      // 카탈로그 '폼·메일 문의 자동 정리 + AI 답장 초안' (크몽 5호) 기준:
+      // STANDARD 119,000원 / 2일 / 수정 1회 · DELUXE 189,000원 / 4일 / 수정 2회 · PREMIUM 249,000원 / 6일 / 수정 3회
+      cells: {
+        s: { tier: 'standard', lo: 119000, hi: 189000, days: [2, 4], rev: [1, 2] },
+        m: { tier: 'standard', lo: 189000, hi: 249000, days: [4, 6], rev: [2, 3] },
+        l: { tier: 'advanced', lo: 290000, hi: 390000, days: [7, 10], rev: 3 }
+      }
+    },
+    dashboard: {
+      label: '손익·마진 대시보드',
+      task: '손익·마진 대시보드',
+      // 카탈로그 '셀러 손익·마진 대시보드 (엑셀)' (크몽 3호 · 자료·템플릿) 기준:
+      // 오픈가 STANDARD 35,000원 · DELUXE 59,000원 · PREMIUM 89,000원 (2027-01-05부터 정가 39,000/69,000/99,000원)
+      // 디지털 템플릿은 결제 즉시 자동 발송 · 파일 오류 시 구매 후 7일 내 수정본
+      cells: {
+        s: { tier: 'basic', lo: 35000, hi: 35000, days: [0, 0], rev: '7일 내 수정본', instant: true, name: '엑셀 템플릿', en: 'STANDARD', sub: '엑셀 7시트 + 가이드 PDF 2종' },
+        m: { tier: 'basic', lo: 59000, hi: 59000, days: [0, 0], rev: '7일 내 수정본', instant: true, name: '엑셀 템플릿', en: 'DELUXE', sub: '엑셀 11시트 + 세금 가이드' },
+        l: { tier: 'basic', lo: 89000, hi: 89000, days: [0, 0], rev: '7일 내 수정본', instant: true, name: '엑셀 템플릿', en: 'PREMIUM', sub: '엑셀 15시트 + 재고·가격 가이드' }
+      }
+    },
+    integration: {
+      label: '다중 앱 연동(n8n·Make)',
+      task: 'n8n·Make 연동',
+      cells: {
+        s: { tier: 'advanced', lo: 290000, hi: 350000, days: [7, 10], rev: 3 },
+        m: { tier: 'advanced', lo: 350000, hi: 450000, days: [7, 10], rev: 3 },
+        l: { tier: 'advanced', lo: 450000, hi: null, days: [10, 14], rev: 3, custom: true }
+      }
+    }
+  };
+  var SCALE_LABELS = { s: '1~2개', m: '3~5개', l: '6개 이상' };
+  // 손익·마진 대시보드(엑셀 템플릿) 선택 시에는 규모 옵션을 실제 템플릿 구성으로 바꿔 안내합니다.
+  var SCALE_LABELS_TEMPLATE = { s: 'STANDARD · 7시트', m: 'DELUXE · 11시트', l: 'PREMIUM · 15시트' };
+  var RUSH_LABELS = { normal: '일반(표준)', rush: '급행(우선 제작)' };
+
+  var calc = { type: 'settlement', scale: 's', rush: 'normal' };
+
+  function calcRush(lo, hi, days) {
+    // 급행(우선 제작): 금액 +20~30%, 기간 약 40% 단축 기준의 참고 범위
+    var rLo = Math.ceil(lo * 1.2 / 10000) * 10000;
+    var rHi = hi === null ? null : Math.ceil(hi * 1.3 / 10000) * 10000;
+    var a = Math.max(1, Math.round(days[0] * 0.6));
+    var b = Math.max(a, Math.round(days[1] * 0.6));
+    return { lo: rLo, hi: rHi, days: [a, b] };
+  }
+  function rangeText(lo, hi) {
+    if (hi === null) return fmtNum(lo) + '원~';
+    if (lo === hi) return fmtNum(lo) + '원';
+    return fmtNum(lo) + '~' + fmtNum(hi) + '원';
+  }
+  function daysText(days) {
+    if (days[0] === 0 && days[1] === 0) return '즉시 다운로드';
+    return days[0] === days[1] ? days[0] + '일' : days[0] + '~' + days[1] + '일';
+  }
+  function revText(rev) {
+    if (typeof rev === 'string') return rev;
+    if (Array.isArray(rev)) return '수정 ' + rev[0] + '~' + rev[1] + '회';
+    return '수정 ' + rev + '회';
+  }
+
+  function calcState() {
+    var t = CALC_TYPES[calc.type];
+    var cell = t.cells[calc.scale];
+    var meta = CALC_TIER_META[cell.tier];
+    var instant = !!cell.instant; // 디지털 템플릿(즉시 다운로드)은 급행 선택이 적용되지 않습니다.
+    var rush = !instant && calc.rush === 'rush';
+    var r = rush ? calcRush(cell.lo, cell.hi, cell.days) : { lo: cell.lo, hi: cell.hi, days: cell.days };
+    return {
+      typeDef: t,
+      cell: cell,
+      tier: cell.tier,
+      instant: instant,
+      name: cell.name || meta.name,
+      en: cell.en || meta.en,
+      sub: cell.sub || (cell.custom ? 'n8n·Make 맞춤 설계 · 범위 협의' : meta.sub),
+      price: rangeText(r.lo, r.hi),
+      days: daysText(r.days),
+      rev: revText(cell.rev),
+      rush: rush
+    };
+  }
+
+  function updateCalc() {
+    var st = calcState();
+    var tierEl = document.getElementById('calc-tier');
+    var subEl = document.getElementById('calc-tier-sub');
+    var badgeEl = document.getElementById('calc-badge');
+    var priceEl = document.getElementById('calc-price');
+    var daysEl = document.getElementById('calc-days');
+    var revEl = document.getElementById('calc-rev');
+    var rushNote = document.getElementById('calc-rush-note');
+    var box = $('.calc-result');
+    var scaleLegend = document.getElementById('calc-scale-legend');
+    var isTemplate = calc.type === 'dashboard';
+    var scaleLabels = isTemplate ? SCALE_LABELS_TEMPLATE : SCALE_LABELS;
+    if (tierEl) tierEl.textContent = st.name;
+    if (subEl) subEl.textContent = st.sub;
+    if (badgeEl) badgeEl.textContent = st.en;
+    if (priceEl) priceEl.textContent = st.price;
+    if (daysEl) daysEl.textContent = st.days;
+    if (revEl) revEl.textContent = st.rev;
+    if (scaleLegend) scaleLegend.textContent = isTemplate ? '템플릿 구성' : '연동 앱·파일 수';
+    $all('.calc-opt[data-calc="scale"]').forEach(function (b) {
+      b.textContent = scaleLabels[b.getAttribute('data-value')];
+    });
+    $all('.calc-opt[data-calc="rush"]').forEach(function (b) {
+      b.disabled = !!st.instant;
+    });
+    if (rushNote) {
+      if (st.instant) {
+        rushNote.hidden = false;
+        rushNote.textContent = '디지털 템플릿은 결제 후 즉시 다운로드되며, 급행(우선 제작) 선택은 적용되지 않습니다';
+      } else if (st.rush) {
+        rushNote.hidden = false;
+        rushNote.textContent = '급행(우선 제작) 기준 · 금액 +20~30% · 기간 약 40% 단축을 반영한 추정입니다';
+      } else {
+        rushNote.hidden = true;
+        rushNote.textContent = '';
+      }
+    }
+    if (box) box.setAttribute('data-tier', st.tier);
+  }
+
+  function calcApply() {
+    var st = calcState();
+    var form = document.getElementById('diagnostic-form');
+    var memo = document.getElementById('field-memo');
+    var hint = document.getElementById('form-hint');
+    var result = document.getElementById('diag-result');
+    var card = document.getElementById('diag-card');
+    var diag = document.getElementById('diagnostic');
+
+    var scaleLabel = (calc.type === 'dashboard' ? SCALE_LABELS_TEMPLATE : SCALE_LABELS)[calc.scale];
+    var line = '[계산기] 업무: ' + st.typeDef.label + ' · ' + (calc.type === 'dashboard' ? '템플릿 구성: ' : '연동 앱/파일: ') + scaleLabel +
+      ' · 일정: ' + RUSH_LABELS[calc.rush] + ' · 추천: ' + st.name + (st.en ? ' ' + st.en : '') +
+      ' · 예상 ' + st.price + ' / ' + st.days + ' (참고용 추정)';
+
+    if (form) {
+      var radio = form.querySelector('input[name="task"][value="' + st.typeDef.task + '"]');
+      if (radio) radio.checked = true;
+      if (hint) hint.textContent = '';
+    }
+    if (memo) {
+      var existing = memo.value.trim();
+      if (!existing || existing.indexOf('[계산기]') === 0) memo.value = line;
+      else memo.value = existing + '\n' + line;
+      memo.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    if (result) result.classList.remove('is-shown');
+
+    if (diag) diag.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (card) {
+      card.classList.remove('is-flash');
+      void card.offsetWidth; // restart the highlight animation
+      card.classList.add('is-flash');
+      window.setTimeout(function () { card.classList.remove('is-flash'); }, 2400);
+    }
+    return line;
+  }
+
+  var calcOpts = $all('.calc-opt');
+  if (calcOpts.length) {
+    calcOpts.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var group = btn.getAttribute('data-calc');
+        var value = btn.getAttribute('data-value');
+        calc[group] = value;
+        calcOpts.forEach(function (other) {
+          if (other.getAttribute('data-calc') !== group) return;
+          var on = other === btn;
+          other.classList.toggle('is-active', on);
+          other.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        updateCalc();
+      });
+    });
+    updateCalc();
+    var applyBtn = document.getElementById('calc-apply');
+    if (applyBtn) applyBtn.addEventListener('click', calcApply);
+  }
+
+  /* ======================================================================
+     3. Lightbox (demo image zoom) — ESC / × / backdrop close
+     ====================================================================== */
+  var lightbox = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lightbox-img');
+  var lbCaption = document.getElementById('lightbox-caption');
+  var lbStage = document.getElementById('lightbox-stage');
+  var lbZoom = document.getElementById('lightbox-zoom');
+  var lbClose = lightbox ? lightbox.querySelector('.lightbox-close') : null;
+  var lbLastFocus = null;
+
+  function setZoom(on) {
+    if (!lbStage || !lbZoom) return;
+    lbStage.classList.toggle('is-zoomed', on);
+    lbZoom.setAttribute('aria-pressed', on ? 'true' : 'false');
+    lbZoom.textContent = on ? '원래 크기' : '확대';
+  }
+  function openLightbox(btn) {
+    if (!lightbox || !lbImg) return;
+    lbLastFocus = btn;
+    lbImg.src = btn.getAttribute('data-src') || '';
+    lbImg.alt = btn.getAttribute('data-alt') || '';
+    if (lbCaption) lbCaption.textContent = btn.getAttribute('data-caption') || '';
+    setZoom(false);
+    lightbox.hidden = false;
+    doc.documentElement.classList.add('no-scroll');
+    doc.body.classList.add('no-scroll');
+    lightbox.classList.add('is-open');
+    if (lbClose) lbClose.focus();
+  }
+  function closeLightbox() {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    lightbox.classList.remove('is-open');
+    doc.documentElement.classList.remove('no-scroll');
+    doc.body.classList.remove('no-scroll');
+    setZoom(false);
+    if (lbLastFocus && typeof lbLastFocus.focus === 'function') lbLastFocus.focus();
+    lbLastFocus = null;
+  }
+  if (lightbox) {
+    doc.addEventListener('click', function (e) {
+      var trigger = e.target.closest ? e.target.closest('[data-lightbox]') : null;
+      if (trigger) {
+        e.preventDefault();
+        openLightbox(trigger);
+        return;
+      }
+      if (lightbox.hidden) return;
+      if (e.target.closest('[data-lightbox-close]')) {
+        e.preventDefault();
+        closeLightbox();
+      }
+    });
+    if (lbZoom) lbZoom.addEventListener('click', function () { setZoom(!lbStage.classList.contains('is-zoomed')); });
+    if (lbStage) lbStage.addEventListener('click', function (e) {
+      if (e.target && e.target.id === 'lightbox-img') setZoom(!lbStage.classList.contains('is-zoomed'));
+    });
+    doc.addEventListener('keydown', function (e) {
+      if (lightbox.hidden) return;
+      if (e.key === 'Escape') { closeLightbox(); return; }
+      if (e.key === 'Tab') {
+        // keep focus inside the dialog (zoom button ↔ close button)
+        var focusables = [lbZoom, lbClose].filter(Boolean);
+        if (!focusables.length) return;
+        var idx = focusables.indexOf(doc.activeElement);
+        e.preventDefault();
+        var next = e.shiftKey ? (idx <= 0 ? focusables.length - 1 : idx - 1) : (idx + 1) % focusables.length;
+        focusables[next].focus();
+      }
+    });
+  }
+
+  /* ======================================================================
+     4. Before / After example-flow toggle (#demos)
+     ====================================================================== */
+  var flowTabs = $all('.flow-tab');
+  var flowPanels = $all('[data-flow-panel]');
+  if (flowTabs.length && flowPanels.length) {
+    flowTabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var key = tab.getAttribute('data-flow');
+        flowTabs.forEach(function (t) {
+          var on = t === tab;
+          t.classList.toggle('is-active', on);
+          t.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        flowPanels.forEach(function (p) {
+          p.hidden = p.getAttribute('data-flow-panel') !== key;
+        });
+      });
+    });
+  }
+
+  /* ======================================================================
+     5. Compact mobiles — collapsible pricing feature lists
+     ====================================================================== */
+  var priceMoreBtns = $all('[data-price-more]');
+  var priceCards = $all('.price-card');
+  if (priceCards.length) {
+    // Desktop: all lists are always visible (CSS ignores is-open). ≤640px: collapsed by default,
+    // expanded by the '포함 범위 보기' button — on desktop load the featured tier starts open.
+    var isCompact = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
+    priceCards.forEach(function (card) {
+      if (!isCompact && card.classList.contains('price-card--featured')) card.classList.add('is-open');
+      syncPriceMore(card);
+    });
+  }
+  function syncPriceMore(card) {
+    var btn = card.querySelector('[data-price-more]');
+    if (!btn) return;
+    var open = card.classList.contains('is-open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    var label = btn.querySelector('.price-more-text');
+    if (label) label.textContent = open ? '포함 범위 접기' : '포함 범위 보기';
+  }
+  priceMoreBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var card = btn.closest('.price-card');
+      if (!card) return;
+      card.classList.toggle('is-open');
+      syncPriceMore(card);
+    });
+  });
+
+  /* ======================================================================
+     6. Scroll progress hairline + header state + nav scroll-spy
+     ====================================================================== */
+  var header = $('.site-header');
+  var progressBar = document.getElementById('scroll-progress-bar');
+  function onScroll() {
+    if (header) header.classList.toggle('is-scrolled', window.scrollY > 8);
+    if (progressBar) {
+      var docEl = doc.documentElement;
+      var max = docEl.scrollHeight - window.innerHeight;
+      var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      progressBar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  window.addEventListener('load', onScroll);
+  onScroll();
+
+  var spyLinks = $all('.nav-link[data-spy]');
+  if (spyLinks.length) {
+    var spyPairs = spyLinks.map(function (link) {
+      return { link: link, section: document.getElementById(link.getAttribute('data-spy')) };
+    }).filter(function (p) { return p.section; });
+    var spy = function () {
+      var mark = window.scrollY + (header ? header.offsetHeight : 72) + 80;
+      var current = null;
+      spyPairs.forEach(function (p) {
+        if (p.section.getBoundingClientRect().top + window.scrollY <= mark) current = p.link;
+      });
+      spyLinks.forEach(function (link) { link.classList.toggle('is-active', link === current); });
+    };
+    window.addEventListener('scroll', spy, { passive: true });
+    window.addEventListener('resize', spy);
+    spy();
+  }
+
+  /* ======================================================================
+     7. Mobile menu
+     ====================================================================== */
+  var toggle = $('.menu-toggle');
+  var mobileMenu = document.getElementById('mobile-menu');
+  if (toggle && mobileMenu) {
+    var closeMenu = function () {
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', '메뉴 열기');
+      mobileMenu.classList.remove('is-open');
+    };
+    toggle.addEventListener('click', function () {
+      var open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+      mobileMenu.classList.toggle('is-open', open);
+    });
+    mobileMenu.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', closeMenu);
+    });
+    doc.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && mobileMenu.classList.contains('is-open')) {
+        closeMenu();
+        toggle.focus();
+      }
+    });
+  }
+
+  /* ======================================================================
+     8. Reveal on scroll (progressive enhancement — runs after catalog render)
+     ====================================================================== */
+  var revealEls = $all('.reveal');
+  if ('IntersectionObserver' in window && revealEls.length) {
+    doc.documentElement.classList.add('has-io');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+    revealEls.forEach(function (el) { io.observe(el); });
+    window.addEventListener('beforeprint', function () {
+      revealEls.forEach(function (el) { el.classList.add('in'); });
+    });
+  }
+  // Filtered-in cards should never stay hidden by the reveal animation
+  window.addEventListener('beforeprint', function () {
+    $all('.catalog-card').forEach(function (c) { c.classList.add('in'); });
+  });
+
+  /* ======================================================================
+     9. FAQ accordion
+     ====================================================================== */
+  var faqItems = $all('.faq-item');
+  faqItems.forEach(function (item) {
+    var btn = item.querySelector('.faq-q');
+    var panel = item.querySelector('.faq-a');
+    if (!btn || !panel) return;
+    var panelId = panel.id;
+    btn.setAttribute('aria-controls', panelId);
+    btn.addEventListener('click', function () {
+      var willOpen = !item.classList.contains('is-open');
+      faqItems.forEach(function (other) {
+        if (other === item) return;
+        other.classList.remove('is-open');
+        var ob = other.querySelector('.faq-q');
+        if (ob) ob.setAttribute('aria-expanded', 'false');
+      });
+      item.classList.toggle('is-open', willOpen);
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+  });
+
+  /* ======================================================================
+     10. Free diagnostic form (client-side preview only)
+     ====================================================================== */
+  var form = document.getElementById('diagnostic-form');
+  var result = document.getElementById('diag-result');
+  var hint = document.getElementById('form-hint');
+  if (form && result) {
+    var resetBtn = result.querySelector('[data-reset]');
+    var buildResult = function () {
+      var task = form.querySelector('input[name="task"]:checked');
+      var tools = $all('input[name="tools"]:checked', form).map(function (i) { return i.value; });
+      var hours = form.querySelector('#field-hours');
+      var memo = form.querySelector('#field-memo');
+
+      result.querySelector('[data-out="task"]').textContent = task ? task.value : '—';
+      result.querySelector('[data-out="tools"]').textContent = tools.length ? tools.join(', ') : '선택 없음';
+      result.querySelector('[data-out="hours"]').textContent = hours && hours.value ? hours.options[hours.selectedIndex].text : '선택 없음';
+      result.querySelector('[data-out="memo"]').textContent = memo && memo.value.trim() ? memo.value.trim() : '입력 없음';
+    };
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); // local prototype — never sends anything
+      var task = form.querySelector('input[name="task"]:checked');
+      if (!task) {
+        hint.textContent = '업무 유형을 하나 선택해 주세요.';
+        var first = form.querySelector('input[name="task"]');
+        if (first) first.focus();
+        return;
+      }
+      hint.textContent = '';
+      buildResult();
+      result.classList.add('is-shown');
+      result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    form.querySelectorAll('input[name="task"]').forEach(function (input) {
+      input.addEventListener('change', function () { if (hint) hint.textContent = ''; });
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        result.classList.remove('is-shown');
+        var first = form.querySelector('input[name="task"]');
+        if (first) first.focus();
+      });
+    }
+  }
+})();

@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BY joonoo — 반복 업무를 버튼 하나로, 팀의 시간을 돌려드립니다.</title>
+  <meta name="description" content="BY joonoo — 엑셀·구글시트·Apps Script·n8n·Make 업무 자동화 스튜디오. 정산·데이터 자동화, 문의 분류와 AI 답장 초안, 손익·마진 대시보드를 실제로 돌아가는 데모로 먼저 검증해 드립니다.">
+  <meta name="theme-color" content="#0B1120">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <link rel="canonical" href="https://junwooan.github.io/by-joonoo/">
+  <!-- Open Graph / Twitter share card (v0.3.1) — GitHub Pages 실배포 URL 기준 절대 HTTPS 주소 -->
+  <meta property="og:url" content="https://junwooan.github.io/by-joonoo/">
+  <meta property="og:title" content="BY joonoo — 반복 업무를 버튼 하나로, 팀의 시간을 돌려드립니다.">
+  <meta property="og:description" content="엑셀·구글시트·Apps Script·n8n·Make 업무 자동화 스튜디오. 정산·데이터 자동화, 문의 분류와 AI 답장 초안, 손익·마진 대시보드를 실제로 돌아가는 데모로 먼저 검증해 드립니다.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="BY joonoo">
+  <meta property="og:image" content="https://junwooan.github.io/by-joonoo/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:secure_url" content="https://junwooan.github.io/by-joonoo/assets/og-image.png">
+  <meta property="og:image:alt" content="BY joonoo — Automation Studio · 반복 업무를 버튼 하나로, 팀의 시간을 돌려드립니다.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BY joonoo — 반복 업무를 버튼 하나로, 팀의 시간을 돌려드립니다.">
+  <meta name="twitter:description" content="엑셀·구글시트·Apps Script·n8n·Make 업무 자동화 스튜디오. 실제로 돌아가는 데모로 먼저 검증해 드립니다.">
+  <meta name="twitter:image" content="https://junwooan.github.io/by-joonoo/assets/og-image.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <!-- Top reading progress hairline (2px teal) -->
+  <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
+
+  <!-- ================= Header ================= -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="BY joonoo 홈">
+        <img class="brand-mark" src="assets/logo-mark.png" alt="" width="36" height="36">
+        <span class="brand-text">
+          <span class="brand-name">BY joonoo</span>
+          <span class="brand-sub">Automation Studio</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="주요 메뉴">
+        <a class="nav-link" href="#solutions" data-spy="solutions">솔루션</a>
+        <a class="nav-link" href="#demos" data-spy="demos">데모</a>
+        <a class="nav-link" href="#pricing" data-spy="pricing">요금</a>
+        <a class="nav-link" href="#process" data-spy="process">진행 절차</a>
+        <a class="nav-link" href="#calculator" data-spy="calculator">계산기</a>
+        <a class="nav-link" href="#faq" data-spy="faq">FAQ</a>
+        <a class="btn btn-primary btn-sm nav-cta" href="#diagnostic">무료 1차 진단</a>
+      </nav>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="메뉴 열기">
+        <span></span><span></span>
+      </button>
+    </div>
+    <div class="mobile-menu" id="mobile-menu">
+      <a href="#solutions">솔루션</a>
+      <a href="#demos">데모</a>
+      <a href="#pricing">요금</a>
+      <a href="#process">진행 절차</a>
+      <a href="#calculator">계산기</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn btn-primary" href="#diagnostic">무료 1차 진단 신청</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ================= Hero ================= -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">BY joonoo · Automation Studio</p>
+          <h1 id="hero-title">반복 업무를 버튼 하나로,<br><span class="grad">팀의 시간을 돌려드립니다.</span></h1>
+          <p class="lede">엑셀 · 구글시트 · Apps Script · n8n · Make로 정산 취합, 문의 정리, 손익 대시보드를 세팅합니다. 설명보다 먼저, 실제로 돌아가는 화면으로 검증해 드립니다.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="#diagnostic">
+              무료 1차 진단 신청
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a class="btn btn-ghost btn-lg" href="#demos">작동 데모 보기</a>
+          </div>
+          <p class="hero-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.9 8.3-7 9.5-4.1-1.2-7-5.1-7-9.5V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+            샘플 1개면 시작 · 견적서에 없던 추가 비용 없음 · 자동 발송 금지
+          </p>
+        </div>
+
+        <div class="hero-visual">
+          <figure class="window" aria-label="셀러 손익·마진 대시보드 데모 화면 (가상 샘플 데이터)">
+            <div class="window-bar">
+              <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="window-url">demo · 셀러 손익·마진 대시보드</span>
+              <span class="window-tag">가상 샘플 데이터</span>
+            </div>
+            <div class="window-body">
+              <img src="assets/demo-dashboard.png" width="1754" height="1241" alt="엑셀 셀러 손익 대시보드 데모 화면. 핵심 지표와 월별 매출·순이익, 비용 구조, 상품별·채널별 손익 차트가 담겨 있으며 모든 수치는 가상 샘플 데이터입니다.">
+            </div>
+          </figure>
+          <div class="hero-float">
+            <span class="hero-float-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+            </span>
+            <span><strong>매출·수수료·실마진 → 한 화면 자동 계산</strong>가상 샘플 데이터 기준 · 엑셀 대시보드 데모</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Trust principles strip ================= -->
+    <section class="pillars-strip" aria-label="BY joonoo의 약속">
+      <div class="container">
+        <div class="pillar-strip-item">
+          <span class="pillar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.9 8.3-7 9.5-4.1-1.2-7-5.1-7-9.5V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+          <div><strong>추가비용 없음</strong><span>견적서에 없던 비용은 받지 않습니다</span></div>
+        </div>
+        <div class="pillar-strip-item">
+          <span class="pillar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.4 5.7"/><path d="M20 4v7h-7"/></svg></span>
+          <div><strong>14일 동일 오류 무상 수정</strong><span>같은 원인의 오류는 2주간 무상으로</span></div>
+        </div>
+        <div class="pillar-strip-item">
+          <span class="pillar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+          <div><strong>자동 발송 금지</strong><span>답장은 초안까지만, 발송은 직접</span></div>
+        </div>
+        <div class="pillar-strip-item">
+          <span class="pillar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span>
+          <div><strong>그림 매뉴얼 동봉</strong><span>처음 쓰는 분도 따라 하는 PDF</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Solutions (bento) ================= -->
+    <section class="section section--alt" id="solutions" aria-labelledby="solutions-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow eyebrow-dark">Solutions</p>
+          <h2 class="h2" id="solutions-title">반복이 쌓이는 세 곳을,<br>자동화합니다.</h2>
+          <p class="section-sub">정산 정리, 문의 응대, 손익 확인. 매주 같은 시간을 쓰고 있는 세 가지 흐름을 버튼 하나와 대시보드 하나로 바꿔 드립니다.</p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- 01 -->
+          <article class="bento-card reveal">
+            <div class="bento-top">
+              <span class="bento-num">01 — SETTLEMENT</span>
+              <span class="bento-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg></span>
+            </div>
+            <h3>정산·데이터 자동화</h3>
+            <p>여러 파일과 시트에 흩어진 정산 자료를 한 장으로 취합합니다. 양식이 어긋난 줄은 섞이지 않게 오류 시트에 따로 분리해 기록하니, 숫자가 틀어질 일이 줄어듭니다.</p>
+            <ul class="bento-list">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>여러 파일·시트 자동 취합</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>오류 줄 분리 기록</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>엑셀 · 구글시트 · Apps Script로 세팅</li>
+            </ul>
+          </article>
+
+          <!-- 02 -->
+          <article class="bento-card reveal" data-delay="1">
+            <div class="bento-top">
+              <span class="bento-num">02 — INQUIRY</span>
+              <span class="bento-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8 8 0 01-11.6 7.1L4 20l1.1-4.6A8 8 0 1121 11.5z"/></svg></span>
+            </div>
+            <h3>문의 분류·AI 답장 초안</h3>
+            <p>폼과 메일로 들어온 문의를 4개 유형으로 자동 분류하고 한 줄로 요약한 뒤, 답장 초안을 '검토대기'에 저장합니다. 발송은 사람이 확인하고 직접 누릅니다.</p>
+            <ul class="bento-list">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>4개 유형 자동 분류 · 우선순위 태그</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>한 줄 요약 + 답장 초안 생성</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>'검토대기' 저장 — 자동 발송 없음</li>
+            </ul>
+          </article>
+
+          <!-- 03 (wide, dark) -->
+          <article class="bento-card bento-card--wide bento-card--dark reveal" data-delay="2">
+            <div class="bento-top">
+              <span class="bento-num">03 — MARGIN DASHBOARD</span>
+              <span class="bento-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17v-6M13 17V8M18 17v-9"/></svg></span>
+            </div>
+            <div class="bento-wide-inner">
+              <div>
+                <h3>손익·마진 대시보드</h3>
+                <p>채널별 매출에서 수수료와 원가를 빼고 남는 실마진을 한 화면에서 봅니다. 주문·정산 데이터를 붙이면 지표와 차트가 자동으로 다시 계산됩니다.</p>
+              </div>
+              <ul class="bento-list">
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>채널별 매출·수수료·실마진 한 화면 시각화</li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>월별 매출·순이익·누적 순이익 추이</li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>상품별 순이익 순위 · 비용 구조 차트</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Demo showcase (rendered from catalog.js) ================= -->
+    <section class="section section--white" id="demos" aria-labelledby="demos-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow eyebrow-dark">Live Demos</p>
+          <h2 class="h2" id="demos-title">말이 아니라,<br>실제로 돌아가는 화면으로 보여드립니다.</h2>
+          <p class="section-sub">아래 화면은 모두 <strong>가상 샘플 데이터</strong>로 실행한 로컬 시뮬레이션 결과입니다. 실제 고객 정보가 아니며, 실제 외부 계정 연결 검증이 아닙니다. 업무 유형별로 골라 보시고, 이미지를 눌러 크게 확인해 보세요.</p>
+        </div>
+
+        <!-- Category filter tabs -->
+        <div class="catalog-toolbar reveal">
+          <div class="filter-tabs" role="group" aria-label="데모 카테고리 필터">
+            <button type="button" class="filter-tab is-active" data-filter="all" aria-pressed="true">전체 <span class="tab-count" data-count="all"></span></button>
+            <button type="button" class="filter-tab" data-filter="정산·엑셀" aria-pressed="false">정산·엑셀 <span class="tab-count" data-count="정산·엑셀"></span></button>
+            <button type="button" class="filter-tab" data-filter="문의·AI" aria-pressed="false">문의·AI <span class="tab-count" data-count="문의·AI"></span></button>
+            <button type="button" class="filter-tab" data-filter="대시보드" aria-pressed="false">대시보드 <span class="tab-count" data-count="대시보드"></span></button>
+            <button type="button" class="filter-tab" data-filter="n8n·Make" aria-pressed="false">n8n·Make <span class="tab-count" data-count="n8n·Make"></span></button>
+          </div>
+          <p class="catalog-count" id="catalog-count" aria-live="polite"></p>
+        </div>
+
+        <!-- Cards are generated from catalog.js -->
+        <div class="catalog-grid" id="catalog-grid"></div>
+        <noscript><p class="catalog-noscript">자바스크립트를 켜면 데모 카탈로그 카드가 표시됩니다.</p></noscript>
+
+        <!-- Before / After example flow comparison -->
+        <div class="flow-compare reveal" aria-labelledby="flow-title">
+          <div class="flow-head">
+            <div>
+              <p class="flow-kicker">예시 흐름 비교</p>
+              <h3 id="flow-title">같은 일을, 사람 손 대신 규칙으로</h3>
+            </div>
+            <div class="flow-toggle" role="group" aria-label="예시 흐름 비교 선택">
+              <button type="button" class="flow-tab is-active" data-flow="manual" aria-pressed="true">수작업 흐름</button>
+              <button type="button" class="flow-tab" data-flow="auto" aria-pressed="false">자동화 흐름</button>
+            </div>
+          </div>
+
+          <div class="flow-panel" data-flow-panel="manual">
+            <ol class="flow-steps flow-steps--manual">
+              <li><span class="flow-step-num">1</span><div><strong>파일 개별 열기</strong><span>메일·메신저로 받은 파일을 하나씩 내려받아 엽니다</span></div></li>
+              <li><span class="flow-step-num">2</span><div><strong>열 순서 수동 정리</strong><span>양식이 다른 파일의 열 이름과 순서를 손으로 맞춥니다</span></div></li>
+              <li><span class="flow-step-num">3</span><div><strong>복붙 취합</strong><span>합계 행을 지우고 한 시트에 차례로 붙여 넣습니다</span></div></li>
+              <li><span class="flow-step-num">4</span><div><strong>오류 육안 확인</strong><span>합계가 안 맞는 줄을 눈으로 찾아 표시해 둡니다</span></div></li>
+            </ol>
+          </div>
+          <div class="flow-panel" data-flow-panel="auto" hidden>
+            <ol class="flow-steps flow-steps--auto">
+              <li><span class="flow-step-num">1</span><div><strong>폴더·메일 자동 감지</strong><span>정해 둔 폴더나 메일 규칙으로 들어온 파일을 인식합니다</span></div></li>
+              <li><span class="flow-step-num">2</span><div><strong>규칙 기반 변환·분류</strong><span>열 매핑 규칙으로 양식을 통일하고 유형을 분류합니다</span></div></li>
+              <li><span class="flow-step-num">3</span><div><strong>시트 자동 적재</strong><span>검토대기 시트에 한 번에 적재하고 결과 요약을 남깁니다</span></div></li>
+              <li><span class="flow-step-num">4</span><div><strong>예외 분리 기록</strong><span>규칙에 맞지 않는 줄은 오류 시트에 따로 모아 표시합니다</span></div></li>
+            </ol>
+          </div>
+          <p class="flow-note">위는 일반적인 예시 흐름입니다 · 실제 자동화 범위와 달라지는 부분은 샘플 파일을 확인한 뒤 안내드립니다.</p>
+        </div>
+
+        <p class="demo-disclaimer reveal">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          위 화면은 모두 가상 샘플 데이터로 실행한 로컬 시뮬레이션이며 실제 고객 정보가 아닙니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= Pricing ================= -->
+    <section class="section section--alt" id="pricing" aria-labelledby="pricing-title">
+      <div class="container">
+        <div class="section-head section-head--center reveal">
+          <p class="eyebrow eyebrow-dark">Pricing</p>
+          <h2 class="h2" id="pricing-title">필요한 만큼만,<br>시작가는 가볍게.</h2>
+          <p class="section-sub">작업 범위와 걸리는 기간으로 금액을 정합니다. 샘플을 보내 주시면 1~2일 안에 포함·제외 범위와 정확한 금액을 무료로 안내해 드립니다.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <!-- Basic -->
+          <article class="price-card reveal">
+            <p class="tier-label">Essential</p>
+            <h3 class="tier-name">기본</h3>
+            <p class="tier-sub">소규모 자동화</p>
+            <div class="price-amount"><span class="num">50,000</span><span class="unit">원</span><span class="tilde">~</span></div>
+            <p class="price-hint">시작가 · 작업 범위 확인 후 확정</p>
+            <ul class="feature-list">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>수식·매크로 1건 (엑셀 또는 구글시트)</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>반복 계산·양식 채우기 자동화</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>작업 기간 1~2일 · 수정 1회</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>기본 사용 매뉴얼</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>14일 동일 오류 무상 수정</li>
+            </ul>
+            <button type="button" class="price-more" data-price-more aria-expanded="false"><span class="price-more-text">포함 범위 보기</span> <span aria-hidden="true">▾</span></button>
+            <a class="btn btn-outline btn-block" href="#diagnostic">이 범위로 진단 받기</a>
+          </article>
+
+          <!-- Standard (featured) -->
+          <article class="price-card price-card--featured reveal" data-delay="1">
+            <span class="price-badge"><span class="pill pill--rec">추천</span></span>
+            <p class="tier-label">Standard</p>
+            <h3 class="tier-name">표준</h3>
+            <p class="tier-sub">정산·문의 자동화</p>
+            <div class="price-amount"><span class="num">149,000</span><span class="unit">원</span><span class="tilde">~</span></div>
+            <p class="price-hint">시작가 · 작업 범위 확인 후 확정</p>
+            <ul class="feature-list">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>파일 취합 또는 문의 정리·AI 초안 중 1건</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>구글시트 자동 적재 · '검토대기' 저장</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>작업 기간 3~5일 · 수정 2회</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>그림 매뉴얼 PDF 동봉</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>자동 발송 없음 · 14일 동일 오류 무상 수정</li>
+            </ul>
+            <button type="button" class="price-more" data-price-more aria-expanded="true"><span class="price-more-text">포함 범위 접기</span> <span aria-hidden="true">▾</span></button>
+            <a class="btn btn-primary btn-block" href="#diagnostic">이 범위로 진단 받기</a>
+          </article>
+
+          <!-- Advanced -->
+          <article class="price-card reveal" data-delay="2">
+            <p class="tier-label">Advanced</p>
+            <h3 class="tier-name">고급</h3>
+            <p class="tier-sub">n8n·Make 통합 세팅</p>
+            <div class="price-amount"><span class="num">290,000</span><span class="unit">원</span><span class="tilde">~</span></div>
+            <p class="price-hint">시작가 · 작업 범위 확인 후 확정</p>
+            <ul class="feature-list">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>다중 앱·채널 연동 (n8n 또는 Make)</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>흐름 설계서 + 단계별 매뉴얼</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>작업 기간 7~10일 · 수정 3회</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>운영 점검 체크리스트</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>14일 동일 오류 무상 수정</li>
+            </ul>
+            <button type="button" class="price-more" data-price-more aria-expanded="false"><span class="price-more-text">포함 범위 보기</span> <span aria-hidden="true">▾</span></button>
+            <a class="btn btn-outline btn-block" href="#diagnostic">이 범위로 진단 받기</a>
+          </article>
+        </div>
+
+        <div class="pricing-note reveal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <div>
+            <strong>구독료 안내</strong> — 외부 도구 구독료(Make·AI API 등)는 고객 계정 기준 별도 · 착수 전 예상 비용 안내<br>
+            <strong>금액 안내</strong> — 표시된 금액은 시작가입니다. 작업 범위 확인 후 최종 금액을 확정하며, 견적서에 없던 추가 비용은 받지 않습니다.<br>
+            <strong>상품별 시작가</strong> — 카탈로그 카드의 시작가는 각 상품의 기본 패키지(STANDARD) 기준입니다 (정산 자동화 149,000원~ · 문의 자동화 119,000원~ · 엑셀 대시보드 템플릿 35,000원~).
+          </div>
+        </div>
+
+        <!-- Optional escrow checkout rail (subtle; no promo channel card) -->
+        <p class="escrow-note reveal">
+          <span class="escrow-note-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+            크몽 안전결제
+          </span>
+          <span>안전결제가 편하신 분은 크몽에서도 바로 의뢰하실 수 있습니다 · 서비스 1~5호 승인 후 연결 예정</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= Process ================= -->
+    <section class="section section--white" id="process" aria-labelledby="process-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow eyebrow-dark">Process</p>
+          <h2 class="h2" id="process-title">진행 순서는<br>네 걸음입니다.</h2>
+          <p class="section-sub">처음 의뢰하시는 분도 어디서 막히지 않도록, 각 단계에서 무엇을 주고받는지 먼저 정리해 두었습니다.</p>
+        </div>
+
+        <ol class="steps">
+          <li class="step reveal">
+            <span class="step-num">01</span>
+            <h3>샘플 공유</h3>
+            <p>개인정보를 가린 샘플 파일 1개와 지금 하는 순서를 보내 주세요. 이름·연락처·계좌는 지우거나 가상 값으로 바꿔 주시면 됩니다.</p>
+            <span class="step-meta">민감 정보는 삭제·가상 값으로</span>
+          </li>
+          <li class="step reveal" data-delay="1">
+            <span class="step-num">02</span>
+            <h3>무료 1차 진단</h3>
+            <p>1~2일 안에 가능 여부, 포함·제외 범위, 금액과 기간을 무료로 안내합니다. 견적서에 없던 추가 비용은 받지 않습니다.</p>
+            <span class="step-meta">1~2일 · 무료</span>
+          </li>
+          <li class="step reveal" data-delay="2">
+            <span class="step-num">03</span>
+            <h3>제작·시연 확인</h3>
+            <p>실제로 돌아가는 화면을 먼저 보여 드리고, 정해진 수정 횟수 안에서 흐름과 화면을 맞춰 갑니다.</p>
+            <span class="step-meta">수정 1~3회</span>
+          </li>
+          <li class="step reveal" data-delay="3">
+            <span class="step-num">04</span>
+            <h3>납품·14일 A/S</h3>
+            <p>그림 매뉴얼 PDF와 함께 납품하고, 14일 동안 같은 원인의 오류는 무상으로 고칩니다. 자동 발송은 넣지 않습니다.</p>
+            <span class="step-meta">14일 무상 케어</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================= Estimate calculator ================= -->
+    <section class="section section--alt calc-section" id="calculator" aria-labelledby="calc-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow eyebrow-dark">Estimate Calculator</p>
+          <h2 class="h2" id="calc-title">조건 세 가지만 고르면,<br>예상 견적이 바로 나옵니다.</h2>
+          <p class="section-sub">업무 유형 · 연동할 앱·파일 수 · 희망 일정을 고르면 추천 패키지와 예상 금액 범위를 즉시 보여 드립니다. 참고용 추정이며, 샘플 파일을 확인한 뒤 확정 견적을 무료로 안내드립니다.</p>
+        </div>
+
+        <div class="calc-card reveal">
+          <div class="calc-controls">
+            <fieldset class="calc-field">
+              <legend>업무 유형</legend>
+              <div class="calc-options" role="group" aria-label="업무 유형">
+                <button type="button" class="calc-opt is-active" data-calc="type" data-value="settlement" aria-pressed="true">정산·엑셀 취합</button>
+                <button type="button" class="calc-opt" data-calc="type" data-value="inquiry" aria-pressed="false">문의 분류·AI 초안</button>
+                <button type="button" class="calc-opt" data-calc="type" data-value="dashboard" aria-pressed="false">손익·마진 대시보드</button>
+                <button type="button" class="calc-opt" data-calc="type" data-value="integration" aria-pressed="false">다중 앱 연동(n8n·Make)</button>
+              </div>
+            </fieldset>
+
+            <fieldset class="calc-field">
+              <legend id="calc-scale-legend">연동 앱·파일 수</legend>
+              <div class="calc-options" role="group" aria-label="연동 앱·파일 수">
+                <button type="button" class="calc-opt is-active" data-calc="scale" data-value="s" aria-pressed="true">1~2개</button>
+                <button type="button" class="calc-opt" data-calc="scale" data-value="m" aria-pressed="false">3~5개</button>
+                <button type="button" class="calc-opt" data-calc="scale" data-value="l" aria-pressed="false">6개 이상</button>
+              </div>
+            </fieldset>
+
+            <fieldset class="calc-field">
+              <legend>희망 일정</legend>
+              <div class="calc-options" role="group" aria-label="희망 일정">
+                <button type="button" class="calc-opt is-active" data-calc="rush" data-value="normal" aria-pressed="true">일반(표준)</button>
+                <button type="button" class="calc-opt" data-calc="rush" data-value="rush" aria-pressed="false">급행(우선 제작)</button>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="calc-result" aria-live="polite">
+            <div class="calc-result-top">
+              <div>
+                <p class="calc-label">추천 패키지</p>
+                <p class="calc-tier" id="calc-tier">기본</p>
+                <p class="calc-tier-sub" id="calc-tier-sub">소규모 자동화</p>
+              </div>
+              <span class="calc-badge" id="calc-badge">Essential</span>
+            </div>
+            <dl class="calc-out">
+              <div><dt>예상 금액 범위</dt><dd id="calc-price">50,000~100,000원</dd></div>
+              <div><dt>예상 작업 기간</dt><dd id="calc-days">1~2일</dd></div>
+              <div><dt>수정 횟수</dt><dd id="calc-rev">수정 1회</dd></div>
+            </dl>
+            <p class="calc-note">참고용 추정 범위입니다 · 샘플 파일 확인 후 확정 견적을 무료로 안내드립니다</p>
+            <p class="calc-note calc-note--sub">카탈로그 카드의 시작가·기간·수정 횟수는 각 상품의 기본 패키지(STANDARD) 기준이며, 계산기는 작업 규모에 맞는 패키지 범위를 참고로 안내합니다</p>
+            <p class="calc-note calc-note--sub" id="calc-rush-note" hidden></p>
+            <p class="calc-note calc-note--sub">외부 구독료(Make·AI API 등)는 고객 계정 기준 별도 안내</p>
+            <button type="button" class="btn btn-primary btn-lg btn-block calc-apply" id="calc-apply">
+              이 조건으로 무료 1차 진단 신청
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+            <p class="calc-apply-hint">누르면 아래 ‘무료 1차 진단’ 폼에 조건이 자동으로 채워집니다 · 이 시안은 어디로도 전송하지 않습니다</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Free diagnostic ================= -->
+    <section class="section section--dark diag-section" id="diagnostic" aria-labelledby="diag-title">
+      <div class="container diag-grid">
+        <div class="diag-copy reveal">
+          <p class="eyebrow">Free Diagnostic</p>
+          <h2 class="h2" id="diag-title">무료 1차 진단</h2>
+          <p class="section-sub">지금 반복되는 일을 4개 항목으로 적어 주시면, 무엇을 어떤 순서로 줄일 수 있는지 먼저 정리해 드립니다.</p>
+          <ul class="diag-list">
+            <li><span class="bullet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>샘플 파일 1개(개인정보 가림)와 지금 하는 순서만 알려 주세요</li>
+            <li><span class="bullet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>1~2일 안에 가능 여부·포함 범위·금액·기간을 무료로 안내</li>
+            <li><span class="bullet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>견적서에 없던 추가 비용 없음 · 자동 발송 없음</li>
+            <li><span class="bullet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>보내주신 내용은 진단 목적으로만 사용합니다</li>
+          </ul>
+          <p class="diag-privacy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+            이 페이지는 정식 오픈 전 로컬 시안입니다. 아래 버튼을 눌러도 어떤 정보도 전송·저장되지 않고, 화면에서만 미리보기로 확인됩니다.
+          </p>
+        </div>
+
+        <div class="diag-card reveal" data-delay="1" id="diag-card">
+          <div class="form-head">
+            <div>
+              <h3>진단 내용 미리보기</h3>
+              <p>지금 반복되는 일을 4개 항목으로 알려 주세요.</p>
+            </div>
+            <span class="pill pill--soon">시안 · 미리보기</span>
+          </div>
+
+          <form id="diagnostic-form" novalidate>
+            <fieldset class="field">
+              <legend class="field-label"><span class="q">Q1</span> 어떤 업무를 반복하고 계신가요? <span class="req">필수</span></legend>
+              <div class="chip-group">
+                <label class="chip"><input type="radio" name="task" value="정산·마진 정리"><span>정산·마진 정리</span></label>
+                <label class="chip"><input type="radio" name="task" value="문의·메일 정리"><span>문의·메일 정리</span></label>
+                <label class="chip"><input type="radio" name="task" value="반복 보고서·파일 취합"><span>반복 보고서·파일 취합</span></label>
+                <label class="chip"><input type="radio" name="task" value="손익·마진 대시보드"><span>손익·마진 대시보드</span></label>
+                <label class="chip"><input type="radio" name="task" value="엑셀·시트 자동화"><span>엑셀·시트 자동화</span></label>
+                <label class="chip"><input type="radio" name="task" value="n8n·Make 연동"><span>n8n·Make 연동</span></label>
+                <label class="chip"><input type="radio" name="task" value="기타"><span>기타</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="field">
+              <legend class="field-label"><span class="q">Q2</span> 현재 사용하는 도구 <span class="opt">복수 선택</span></legend>
+              <div class="chip-group">
+                <label class="chip"><input type="checkbox" name="tools" value="엑셀"><span>엑셀</span></label>
+                <label class="chip"><input type="checkbox" name="tools" value="구글시트"><span>구글시트</span></label>
+                <label class="chip"><input type="checkbox" name="tools" value="스마트스토어·쿠팡"><span>스마트스토어·쿠팡</span></label>
+                <label class="chip"><input type="checkbox" name="tools" value="메일"><span>메일</span></label>
+                <label class="chip"><input type="checkbox" name="tools" value="n8n·Make"><span>n8n·Make</span></label>
+                <label class="chip"><input type="checkbox" name="tools" value="아직 없음"><span>아직 없음</span></label>
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <label class="field-label" for="field-hours"><span class="q">Q3</span> 하루에 반복 업무에 쓰는 시간 <span class="opt">선택</span></label>
+              <div class="select-wrap">
+                <select id="field-hours" name="hours">
+                  <option value="" selected>선택해 주세요</option>
+                  <option value="하루 30분 미만">하루 30분 미만</option>
+                  <option value="30분~1시간">30분~1시간</option>
+                  <option value="1~3시간">1~3시간</option>
+                  <option value="3시간 이상">3시간 이상</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="field-memo"><span class="q">Q4</span> 메모 <span class="opt">선택</span></label>
+              <textarea id="field-memo" name="memo" placeholder="지금 하는 순서를 아무렇게나 적어 주세요. 예: 매주 월요일 지점별 정산 파일을 하나씩 열어 한 장으로 합치고 있어요."></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-primary btn-lg" type="submit">
+                진단 내용 미리보기
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+              <span class="form-hint" id="form-hint" role="alert"></span>
+            </div>
+            <p class="form-foot">정식 오픈 시 이 내용은 구글시트에 저장되고 담당자 메일로 안내됩니다. 현재는 버튼을 눌러도 아무 곳으로도 전송되지 않습니다.</p>
+          </form>
+
+          <div class="diag-result" id="diag-result" aria-live="polite">
+            <div class="result-head">
+              <span class="result-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+              <div>
+                <h4>시안 화면입니다 — 정식 오픈 시 구글시트/메일로 연결됩니다</h4>
+                <p>아래 내용은 화면에서만 확인되는 미리보기이며, 전송·저장되지 않았습니다.</p>
+              </div>
+            </div>
+            <dl class="result-summary">
+              <div><dt>업무 유형</dt><dd data-out="task">—</dd></div>
+              <div><dt>사용 도구</dt><dd data-out="tools">—</dd></div>
+              <div><dt>반복 소요 시간</dt><dd data-out="hours">—</dd></div>
+              <div><dt>메모</dt><dd data-out="memo">—</dd></div>
+            </dl>
+            <p class="result-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+              이 브라우저를 닫으면 입력 내용이 그대로 사라집니다. 실제 접수는 정식 오픈 후 구글시트와 메일로 연결됩니다.
+            </p>
+            <div class="result-actions">
+              <button class="btn btn-outline btn-sm" type="button" data-reset>다시 작성하기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section class="section section--alt" id="faq" aria-labelledby="faq-title">
+      <div class="container">
+        <div class="section-head section-head--center reveal">
+          <p class="eyebrow eyebrow-dark">FAQ</p>
+          <h2 class="h2" id="faq-title">자주 묻는 질문</h2>
+          <p class="section-sub">상담 전에 가장 많이 묻는 다섯 가지를 먼저 정리했습니다.</p>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item is-open reveal">
+            <h3>
+              <button class="faq-q" type="button" aria-expanded="true" aria-controls="faq-a-1">
+                <span><span class="q-mark">Q1</span>매크로가 회사 PC 보안에 막혀 있어도 되나요?</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="faq-a" id="faq-a-1">
+              <div class="faq-a-inner"><p>매크로 대신 수식·파워 쿼리·구글 Apps Script·별도 실행 파일 등 PC 환경에 맞는 방법으로 만듭니다. 쓰시는 엑셀 버전과 PC 환경을 상담 시 알려 주세요.</p></div>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <h3>
+              <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-2">
+                <span><span class="q-mark">Q2</span>비용은 어떻게 정하나요?</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="faq-a" id="faq-a-2">
+              <div class="faq-a-inner"><p>작업 범위와 걸리는 기간으로 정합니다. 샘플 파일을 보내 주시면 1~2일 안에 포함/제외 범위와 금액을 무료로 안내드리고, 견적서에 없던 추가 비용은 받지 않습니다.</p></div>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <h3>
+              <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-3">
+                <span><span class="q-mark">Q3</span>얼마나 걸리나요?</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="faq-a" id="faq-a-3">
+              <div class="faq-a-inner"><p>작은 매크로 1개는 1~2일, 파일 여러 개를 합치는 수준은 3~5일, 여러 시스템을 잇는 자동화는 2주 안팎에 첫 버전을 드립니다.</p></div>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <h3>
+              <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-4">
+                <span><span class="q-mark">Q4</span>개인정보가 들어 있는 파일인데 괜찮을까요?</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="faq-a" id="faq-a-4">
+              <div class="faq-a-inner"><p>이름·연락처·계좌·상호 등은 지우거나 가상 값으로 바꾼 샘플을 보내 주세요. 받은 파일은 작업에만 쓰고 납품 후 삭제합니다.</p></div>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <h3>
+              <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-5">
+                <span><span class="q-mark">Q5</span>자동으로 답장이 나가게도 해 주나요?</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="faq-a" id="faq-a-5">
+              <div class="faq-a-inner"><p>답장은 초안까지만 만들고 보내는 버튼은 고객님이 직접 누르도록 세팅합니다. 자동 발송은 넣지 않습니다.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CTA band ================= -->
+    <section class="section section--tight section--white" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="cta-band reveal">
+          <div>
+            <h2 id="cta-title">어디서부터 줄일지 모르겠다면,</h2>
+            <p>지금 하는 순서를 한 줄만 적어 주셔도 첫 진단은 충분합니다. 범위와 금액은 무료로 안내해 드립니다.</p>
+          </div>
+          <a class="btn btn-primary btn-lg" href="#diagnostic">
+            무료 1차 진단 신청
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= Footer ================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="BY joonoo 홈">
+            <img class="brand-mark" src="assets/logo-mark.png" alt="" width="36" height="36">
+            <span class="brand-text">
+              <span class="brand-name">BY joonoo</span>
+              <span class="brand-sub">Automation Studio</span>
+            </span>
+          </a>
+          <p>반복 업무를 버튼 하나로, 팀의 시간을 돌려드립니다. 정산·문의·손익을 자동화하는 1인 자동화 스튜디오입니다.</p>
+        </div>
+        <div class="footer-col">
+          <h4>메뉴</h4>
+          <ul>
+            <li><a href="#solutions">솔루션</a></li>
+            <li><a href="#demos">작동 데모</a></li>
+            <li><a href="#pricing">요금 안내</a></li>
+            <li><a href="#process">진행 절차</a></li>
+            <li><a href="#calculator">견적 계산기</a></li>
+            <li><a href="#faq">자주 묻는 질문</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>안내</h4>
+          <p class="footer-note">
+            <strong>개인정보 안내</strong> — 무료 진단에서 입력하신 내용은 상담 목적으로만 사용합니다. 현재 시안은 어떤 정보도 서버로 전송·저장하지 않습니다.<br><br>
+            <strong>연락</strong> — 별도의 전화번호·이메일·주소는 공개하지 않으며, 무료 1차 진단 접수 후 안내드립니다.
+          </p>
+        </div>
+      </div>
+      <div class="footer-escrow">
+        <span class="footer-escrow-label">안전결제</span>
+        <span class="footer-escrow-item">크몽 <em>(오픈 예정)</em></span>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 BY joonoo. All rights reserved.</span>
+        <span class="mono">정식 오픈 전 로컬 시안 · v0.3.1</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= Lightbox modal (demo image zoom) ================= -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" hidden>
+    <div class="lightbox-backdrop" data-lightbox-close></div>
+    <figure class="lightbox-figure">
+      <div class="lightbox-bar">
+        <figcaption id="lightbox-caption"></figcaption>
+        <div class="lightbox-tools">
+          <button type="button" class="lightbox-btn" id="lightbox-zoom" aria-pressed="false" aria-label="이미지 확대 전환">확대</button>
+          <button type="button" class="lightbox-btn lightbox-close" data-lightbox-close aria-label="닫기">×</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage">
+        <img id="lightbox-img" alt="">
+      </div>
+      <p class="lightbox-hint">이미지를 클릭하면 확대 ↔ 원래 크기 · ESC 또는 바깥을 눌러 닫기</p>
+    </figure>
+  </div>
+
+  <script src="catalog.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
