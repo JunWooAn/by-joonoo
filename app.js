@@ -52,6 +52,10 @@
       : '<span class="escrow-chip">크몽 안전결제 · 오픈 예정</span>';
     var soonPill = item.status === 'coming' ? '<span class="pill pill--soon">오픈 예정</span>' : '';
     var idSafe = esc(item.id);
+    // v0.4.3: demoVideoUrl 이 있는 카드만 '작동 영상 보기' 버튼 (클릭 시에만 iframe 로드)
+    var videoBtn = item.demoVideoUrl
+      ? '<button type="button" class="catalog-video-btn" data-video="' + esc(item.demoVideoUrl) + '" data-video-title="' + title + '" aria-label="' + title + ' 작동 영상 보기">▶ ' + esc(item.demoVideoLabel || '작동 영상 보기') + '</button>'
+      : '';
 
     var media = ready
       ? '<div class="catalog-media">' +
@@ -100,11 +104,37 @@
             '<div><dt>수정</dt><dd>' + esc(item.revisions) + '</dd></div>' +
           '</dl>' +
           '<div class="catalog-actions">' +
+            videoBtn +
             escrow +
             '<a class="catalog-link" href="#calculator">비슷한 업무 견적 →</a>' +
           '</div>' +
         '</div>' +
       '</article>';
+  }
+
+  // v0.4.3: LIVE DEMOS 작동 영상 스트립 — demoVideoUrl 이 있는 카드만 자동 노출
+  function renderVideoShowcase() {
+    var wrap = document.getElementById('video-showcase');
+    var vgrid = document.getElementById('video-grid');
+    if (!wrap || !vgrid) return;
+    var vids = ITEMS.filter(function (it) { return !!it.demoVideoUrl; });
+    if (!vids.length) { wrap.hidden = true; return; }
+    vgrid.innerHTML = vids.map(function (it) {
+      var t = esc(it.title);
+      return '<article class="video-card">' +
+        '<button type="button" class="video-poster" data-video="' + esc(it.demoVideoUrl) + '" data-video-title="' + t + '" aria-label="' + t + ' 작동 영상 보기">' +
+          '<img src="' + esc(it.image) + '" alt="' + esc(it.imageAlt) + '" loading="lazy">' +
+          '<span class="video-play" aria-hidden="true">▶</span>' +
+          '<span class="video-dur">25초</span>' +
+        '</button>' +
+        '<div class="video-body">' +
+          '<p class="video-kicker">' + esc(it.demoVideoLabel || '작동 영상') + '</p>' +
+          '<h3>' + t + '</h3>' +
+          '<button type="button" class="video-btn" data-video="' + esc(it.demoVideoUrl) + '" data-video-title="' + t + '" aria-label="' + t + ' 작동 영상 보기">▶ 작동 영상 보기</button>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+    wrap.hidden = false;
   }
 
   function renderCatalog() {
@@ -169,6 +199,7 @@
 
   if (grid) {
     renderCatalog();
+    renderVideoShowcase();
     filterTabs.forEach(function (tab) {
       tab.addEventListener('click', function () { applyFilter(tab.getAttribute('data-filter')); });
     });
@@ -498,6 +529,65 @@
         var next = e.shiftKey ? (idx <= 0 ? focusables.length - 1 : idx - 1) : (idx + 1) % focusables.length;
         focusables[next].focus();
       }
+    });
+  }
+
+  /* ======================================================================
+     3-B. Video modal (v0.4.3 — youtube-nocookie lazy embed, click to load)
+     ====================================================================== */
+  var vmodal = document.getElementById('video-modal');
+  var vstage = document.getElementById('video-modal-stage');
+  var vtitle = document.getElementById('video-modal-title');
+  var vLastFocus = null;
+
+  function videoIdFromUrl(url) {
+    var m = String(url || '').match(/(?:shorts\/|watch\?v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : '';
+  }
+  function openVideo(btn) {
+    if (!vmodal || !vstage) return;
+    var id = videoIdFromUrl(btn.getAttribute('data-video'));
+    if (!id) return;
+    vLastFocus = btn;
+    if (vtitle) vtitle.textContent = btn.getAttribute('data-video-title') || '작동 영상';
+    vstage.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id +
+      '?autoplay=1&rel=0&playsinline=1&modestbranding=1" title="' +
+      esc(btn.getAttribute('data-video-title') || '작동 영상') +
+      '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>';
+    vmodal.hidden = false;
+    doc.documentElement.classList.add('no-scroll');
+    doc.body.classList.add('no-scroll');
+    vmodal.classList.add('is-open');
+    var vc = vmodal.querySelector('.video-modal-close');
+    if (vc) vc.focus();
+  }
+  function closeVideo() {
+    if (!vmodal || vmodal.hidden) return;
+    vmodal.hidden = true;
+    vmodal.classList.remove('is-open');
+    if (vstage) vstage.innerHTML = '';
+    doc.documentElement.classList.remove('no-scroll');
+    doc.body.classList.remove('no-scroll');
+    if (vLastFocus && typeof vLastFocus.focus === 'function') vLastFocus.focus();
+    vLastFocus = null;
+  }
+  if (vmodal) {
+    doc.addEventListener('click', function (e) {
+      var trigger = e.target.closest ? e.target.closest('[data-video]') : null;
+      if (trigger) {
+        e.preventDefault();
+        openVideo(trigger);
+        return;
+      }
+      if (vmodal.hidden) return;
+      if (e.target.closest('[data-video-close]')) {
+        e.preventDefault();
+        closeVideo();
+      }
+    });
+    doc.addEventListener('keydown', function (e) {
+      if (vmodal.hidden) return;
+      if (e.key === 'Escape') closeVideo();
     });
   }
 

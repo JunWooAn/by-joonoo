@@ -1,5 +1,5 @@
 /* ==========================================================================
-   BY joonoo — Solutions Catalog (v0.4.2)
+   BY joonoo — Solutions Catalog (v0.4.3)
    --------------------------------------------------------------------------
    이 파일 하나만 고치면 #demos 카탈로그 카드 · 카테고리 필터 개수가 자동 반영됩니다.
    · 상품/데모 1건 = 배열 객체 1개
@@ -37,6 +37,9 @@ window.BYJOONOO_CATALOG = [
     demoBadge: '가상 샘플 데이터',
     // v0.4.2: 크몽 4호 #974197 판매 중 승인(2026-12-24) — 공개 서비스 페이지
     kmongUrl: 'https://kmong.com/gig/974197',
+    // v0.4.3: 작동 화면 데모 영상(25초) — 클릭 시에만 youtube-nocookie iframe을 불러오는 모달로 재생
+    demoVideoUrl: 'https://www.youtube.com/shorts/Z5Z95vzyV8w',
+    demoVideoLabel: '정산 자동화 25초 데모',
     status: 'ready'
   },
   {
@@ -65,6 +68,9 @@ window.BYJOONOO_CATALOG = [
     demoBadge: '가상 샘플 데이터',
     // v0.4.2: 크몽 5호 #974276 판매 중 승인(2026-12-24) — 공개 서비스 페이지
     kmongUrl: 'https://kmong.com/gig/974276',
+    // v0.4.3: 작동 화면 데모 영상(25초) — 클릭 시에만 youtube-nocookie iframe을 불러오는 모달로 재생
+    demoVideoUrl: 'https://www.youtube.com/shorts/XzUAn5765xg',
+    demoVideoLabel: '문의·AI 답장 25초 데모',
     status: 'ready'
   },
   {
@@ -88,12 +94,14 @@ window.BYJOONOO_CATALOG = [
     // v0.3.1: 크몽 3호(#960666) 실제 등록 조건 — 자료·템플릿(결제 즉시 자동 발송)
     //        오픈가 35,000 / 59,000 / 89,000원 (2027-01-05부터 정가 39,000 / 69,000 / 99,000원)
     //        파일이 열리지 않거나 수식이 깨진 경우 구매 후 7일 내 수정본 발송
-    // v0.4.2 확인(2026-12-24): #960666 은 아직 '승인 전(승인 대기 중)' — kmongUrl null 유지
+    // v0.4.3: 크몽 3호 #960666 판매중 승인(2026-12-25 06시 확인) — 공개 서비스 페이지 연결
     priceFrom: '35,000원~',
     duration: '즉시 다운로드',
     revisions: '7일 내 수정본',
     demoBadge: '가상 샘플 데이터',
-    kmongUrl: null,
+    kmongUrl: 'https://kmong.com/gig/960666',
+    // v0.4.3: 작동 화면 데모 영상(25초) — 클릭 시에만 youtube-nocookie iframe을 불러오는 모달로 재생
+    demoVideoUrl: null,
     status: 'ready'
   },
   {
@@ -120,6 +128,7 @@ window.BYJOONOO_CATALOG = [
     revisions: '수정 1회',
     demoBadge: '실제 운영 사례',
     kmongUrl: null,
+    demoVideoUrl: null,
     status: 'coming'
   },
   {
@@ -146,6 +155,7 @@ window.BYJOONOO_CATALOG = [
     revisions: '수정 2회',
     demoBadge: '예시 구성',
     kmongUrl: null,
+    demoVideoUrl: null,
     status: 'coming'
   }
 ];

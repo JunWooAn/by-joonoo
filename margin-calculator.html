@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <title>스마트스토어 수수료·실마진 10초 계산기 — BY joonoo</title>
+  <meta name="description" content="판매가·원가·배송비·수수료율만 넣으면 스마트스토어·쿠팡 셀러의 실마진과 마진율을 즉시 계산합니다. 무료 계산기 · BY joonoo.">
+  <meta name="theme-color" content="#0B1120">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <link rel="canonical" href="https://junwooan.github.io/by-joonoo/margin-calculator.html">
+  <meta property="og:url" content="https://junwooan.github.io/by-joonoo/margin-calculator.html">
+  <meta property="og:title" content="스마트스토어 수수료·실마진 10초 계산기 — BY joonoo">
+  <meta property="og:description" content="판매가·원가·배송비·수수료율만 넣으면 실마진과 마진율이 바로 나옵니다. 무료 계산기.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="BY joonoo">
+  <meta property="og:image" content="https://junwooan.github.io/by-joonoo/assets/og-image.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <style>
+    :root {
+      color-scheme: only light;
+      --navy-950: #060B16; --navy-900: #0B1120; --navy-850: #0E1628; --navy-800: #111C33; --navy-700: #1E293B;
+      --teal-700: #0F766E; --teal-600: #0D9488; --teal-500: #14B8A6; --teal-400: #2DD4BF; --teal-300: #5EEAD4; --teal-50: #F0FDFA;
+      --ink: #0F172A; --slate-700: #334155; --slate-600: #475569; --slate-500: #64748B; --slate-400: #94A3B8;
+      --line: #E2E8F0; --bg: #F8FAFC; --white: #FFFFFF;
+      --font-sans: "Pretendard Variable", "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+      --shadow-sm: 0 1px 2px rgba(15,23,42,.04), 0 10px 28px -14px rgba(15,23,42,.16);
+      --shadow-md: 0 2px 4px rgba(15,23,42,.04), 0 28px 56px -24px rgba(15,23,42,.26);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; font-family: var(--font-sans); font-size: 16px; line-height: 1.65; color: var(--ink); background: var(--bg); word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; color: inherit; }
+    h1, h2, h3, p, ul, li, dl, dt, dd { margin: 0; padding: 0; }
+    ul { list-style: none; }
+    img { max-width: 100%; display: block; }
+    :focus-visible { outline: 2px solid var(--teal-400); outline-offset: 3px; border-radius: 8px; }
+
+    .topbar { position: sticky; top: 0; z-index: 20; background: rgba(11,17,32,.94); border-bottom: 1px solid rgba(255,255,255,.08); }
+    .topbar-inner { max-width: 1080px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: #fff; font-weight: 800; letter-spacing: -.01em; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .brand small { display: block; font-size: 11px; font-weight: 600; color: var(--teal-300); letter-spacing: .04em; }
+    .back { color: #CBD5E1; font-size: 14px; font-weight: 600; white-space: nowrap; }
+    .back:hover { color: #fff; }
+
+    .hero { background: radial-gradient(1100px 480px at 50% -10%, rgba(20,184,166,.28), transparent 62%), linear-gradient(180deg, var(--navy-900), var(--navy-850)); color: #fff; padding: 56px 20px 64px; text-align: center; }
+    .eyebrow { display: inline-block; font-size: 12.5px; font-weight: 700; letter-spacing: .12em; color: var(--teal-300); text-transform: uppercase; margin-bottom: 14px; }
+    .hero h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.25; letter-spacing: -.02em; font-weight: 800; }
+    .hero h1 .grad { color: var(--teal-300); }
+    .hero p { margin: 14px auto 0; max-width: 640px; color: #CBD5E1; font-size: clamp(15px, 1.6vw, 17px); }
+
+    .wrap { max-width: 1080px; margin: -36px auto 0; padding: 0 20px 64px; }
+    .calc { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 20px; align-items: start; }
+    .card { background: var(--white); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow-sm); padding: 26px; }
+    .card h2 { font-size: 18px; font-weight: 800; letter-spacing: -.01em; margin-bottom: 4px; }
+    .card .sub { color: var(--slate-500); font-size: 13.5px; margin-bottom: 18px; }
+
+    .field { margin-bottom: 16px; }
+    .field label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; font-weight: 700; color: var(--slate-700); margin-bottom: 6px; }
+    .field label span { font-weight: 500; color: var(--slate-500); font-size: 12.5px; }
+    .input-row { position: relative; display: flex; align-items: center; }
+    .input-row input { width: 100%; height: 52px; padding: 0 44px 0 16px; border: 1.5px solid var(--line); border-radius: 14px; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; background: #fff; transition: border-color .15s, box-shadow .15s; }
+    .input-row input:hover { border-color: #CBD5E1; }
+    .input-row input:focus { outline: none; border-color: var(--teal-500); box-shadow: 0 0 0 4px rgba(20,184,166,.16); }
+    .input-row .unit { position: absolute; right: 16px; font-size: 14px; font-weight: 600; color: var(--slate-500); pointer-events: none; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 12px; font-size: 12.5px; font-weight: 600; color: var(--slate-700); }
+    .chip:hover { border-color: var(--teal-500); color: var(--teal-700); }
+    .chip.is-active { background: var(--teal-50); border-color: var(--teal-500); color: var(--teal-700); }
+
+    .result { background: linear-gradient(160deg, var(--navy-900), var(--navy-800)); color: #fff; border-radius: 22px; padding: 26px; box-shadow: var(--shadow-md); border: 1px solid rgba(255,255,255,.08); }
+    .result h2 { font-size: 15px; font-weight: 700; color: var(--teal-300); letter-spacing: .02em; }
+    .result-main { display: flex; align-items: flex-end; gap: 10px; margin-top: 10px; }
+    .result-main strong { font-size: clamp(36px, 6vw, 48px); line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    .result-main span { font-size: 16px; color: #CBD5E1; padding-bottom: 6px; }
+    .result-rate { margin-top: 8px; font-size: 15px; color: #CBD5E1; }
+    .result-rate b { color: var(--teal-300); font-size: 20px; font-variant-numeric: tabular-nums; }
+    .result.is-negative .result-main strong { color: #FCA5A5; }
+    .result.is-negative .result-rate b { color: #FCA5A5; }
+    .breakdown { margin-top: 20px; border-top: 1px solid rgba(255,255,255,.12); padding-top: 16px; display: grid; gap: 9px; }
+    .breakdown li { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: #CBD5E1; }
+    .breakdown li b { color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .result-note { margin-top: 14px; font-size: 12.5px; color: #94A3B8; line-height: 1.6; }
+
+    .cta { margin-top: 22px; background: var(--white); border: 1px solid var(--line); border-radius: 22px; padding: 24px 26px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; box-shadow: var(--shadow-sm); }
+    .cta-text { max-width: 640px; }
+    .cta-text .kicker { font-size: 12px; font-weight: 700; letter-spacing: .1em; color: var(--teal-700); margin-bottom: 4px; }
+    .cta-text h2 { font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+    .cta-text p { color: var(--slate-500); font-size: 14px; margin-top: 4px; }
+    .cta-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--teal-600); color: #fff; font-weight: 700; font-size: 15px; padding: 13px 20px; border-radius: 14px; white-space: nowrap; }
+    .cta-btn:hover { background: var(--teal-700); }
+
+    .foot { margin-top: 26px; color: var(--slate-500); font-size: 12.5px; line-height: 1.7; }
+    .foot a { color: var(--teal-700); font-weight: 600; }
+
+    @media (max-width: 820px) {
+      .calc { grid-template-columns: 1fr; }
+      .hero { padding: 40px 18px 56px; }
+      .wrap { padding: 0 14px 48px; }
+      .card, .result { padding: 20px; border-radius: 18px; }
+      .cta { padding: 20px; }
+      .cta-btn { width: 100%; justify-content: center; }
+    }
+    @media (max-width: 390px) {
+      .card, .result { padding: 16px; }
+      .input-row input { font-size: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" aria-label="BY joonoo 홈으로">
+        <img src="assets/logo-mark.png" alt="" width="32" height="32">
+        <span>BY joonoo<small>무료 계산기</small></span>
+      </a>
+      <a class="back" href="index.html">← BY joonoo 홈</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">Free Calculator</p>
+    <h1>스마트스토어 수수료·<span class="grad">실마진 10초 계산기</span></h1>
+    <p>판매가·원가·배송비·수수료율만 넣으면 실마진과 마진율이 바로 나옵니다. 로그인·설치 없이 이 화면에서 바로 계산됩니다.</p>
+  </section>
+
+  <main class="wrap">
+    <div class="calc">
+      <section class="card" aria-labelledby="in-title">
+        <h2 id="in-title">숫자 네 가지를 넣어 보세요</h2>
+        <p class="sub">처음에는 예시 값이 들어 있습니다. 내 상품 숫자로 바꾸면 바로 다시 계산됩니다.</p>
+
+        <div class="field">
+          <label for="price">판매가 (매출) <span>고객이 내는 금액</span></label>
+          <div class="input-row">
+            <input id="price" type="number" inputmode="numeric" min="0" step="100" value="29900" aria-describedby="price-help">
+            <span class="unit">원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cost">원가 (매입가) <span>상품을 들여온 금액</span></label>
+          <div class="input-row">
+            <input id="cost" type="number" inputmode="numeric" min="0" step="100" value="14500">
+            <span class="unit">원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ship">배송비 <span>셀러가 부담하는 금액</span></label>
+          <div class="input-row">
+            <input id="ship" type="number" inputmode="numeric" min="0" step="100" value="3000">
+            <span class="unit">원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fee">수수료율 <span>판매가에 붙는 비율</span></label>
+          <div class="input-row">
+            <input id="fee" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="6.63">
+            <span class="unit">%</span>
+          </div>
+          <div class="chips" role="group" aria-label="수수료율 빠른 선택">
+            <button type="button" class="chip" data-fee="6.63">스마트스토어 일반 6.63%</button>
+            <button type="button" class="chip" data-fee="4.63">스마트스토어 마케팅 유입 4.63%</button>
+            <button type="button" class="chip" data-fee="8.58">쿠팡 가전·생활 8.58%</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="result" id="result" aria-live="polite" aria-labelledby="out-title">
+        <h2 id="out-title">실마진</h2>
+        <div class="result-main"><strong id="out-margin">10,418</strong><span>원</span></div>
+        <p class="result-rate">마진율 <b id="out-rate">34.8</b>%</p>
+        <ul class="breakdown">
+          <li><span>판매가</span><b id="bd-price">29,900원</b></li>
+          <li><span>수수료 (<span id="bd-fee-rate">6.63</span>%)</span><b id="bd-fee">-1,982원</b></li>
+          <li><span>원가</span><b id="bd-cost">-14,500원</b></li>
+          <li><span>배송비</span><b id="bd-ship">-3,000원</b></li>
+        </ul>
+        <p class="result-note">수수료 = 판매가 × 수수료율 (원 단위 반올림) · 마진율 = 실마진 ÷ 판매가 × 100. 실제 정산은 플랫폼 정책과 부가세에 따라 1원 안팎 차이가 날 수 있습니다.</p>
+      </section>
+    </div>
+
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="cta-text">
+        <p class="kicker">BY joonoo · 정산 자동화 세팅</p>
+        <h2 id="cta-title">주문만 적으면 수수료·실마진이 시트에서 자동으로?</h2>
+        <p>스마트스토어·쿠팡 정산 파일을 구글시트로 자동 적재하고, 상품별 마진과 답장 초안까지 정리해 드리는 세팅 서비스입니다.</p>
+      </div>
+      <a class="cta-btn" href="https://kmong.com/gig/974197" target="_blank" rel="noopener noreferrer">정산 자동화 세팅 보기 ↗</a>
+    </section>
+
+    <p class="foot">
+      이 계산기는 입력한 숫자를 서버로 보내지 않고 이 브라우저 안에서만 계산합니다. 수수료율은 2026년 12월 기준 공시 요율(스마트스토어 Npay 일반 3.630% + 판매수수료 3%, 쿠팡 가전·생활 7.8% × 부가세 1.1)을 예시로 넣은 것이며, 실제 요율은 판매자센터 공지로 확인해 주세요. · <a href="index.html">BY joonoo 홈</a>
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      var price = document.getElementById('price');
+      var cost = document.getElementById('cost');
+      var ship = document.getElementById('ship');
+      var fee = document.getElementById('fee');
+      var result = document.getElementById('result');
+      var outMargin = document.getElementById('out-margin');
+      var outRate = document.getElementById('out-rate');
+      var bdPrice = document.getElementById('bd-price');
+      var bdFee = document.getElementById('bd-fee');
+      var bdFeeRate = document.getElementById('bd-fee-rate');
+      var bdCost = document.getElementById('bd-cost');
+      var bdShip = document.getElementById('bd-ship');
+      var chips = document.querySelectorAll('.chip');
+
+      function num(el) {
+        var v = parseFloat(String(el.value).replace(/,/g, ''));
+        return isFinite(v) && v >= 0 ? v : 0;
+      }
+      function won(n) {
+        var r = Math.round(n);
+        return (r < 0 ? '-' : '') + Math.abs(r).toLocaleString('ko-KR') + '원';
+      }
+      function syncChips() {
+        var cur = parseFloat(fee.value);
+        for (var i = 0; i < chips.length; i++) {
+          var on = Math.abs(parseFloat(chips[i].getAttribute('data-fee')) - cur) < 0.001;
+          chips[i].classList.toggle('is-active', on);
+          chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+      }
+      function calc() {
+        var p = num(price), c = num(cost), s = num(ship);
+        var fr = Math.min(100, Math.max(0, isFinite(parseFloat(fee.value)) ? parseFloat(fee.value) : 0));
+        var feeAmt = Math.round(p * fr / 100);
+        var margin = p - c - s - feeAmt;
+        var rate = p > 0 ? (margin / p * 100) : 0;
+        outMargin.textContent = Math.round(margin).toLocaleString('ko-KR');
+        outRate.textContent = rate.toFixed(1);
+        bdPrice.textContent = won(p);
+        bdFee.textContent = '-' + Math.abs(feeAmt).toLocaleString('ko-KR') + '원';
+        bdFeeRate.textContent = fr.toFixed(2).replace(/\.?0+$/, '');
+        bdCost.textContent = '-' + Math.abs(c).toLocaleString('ko-KR') + '원';
+        bdShip.textContent = '-' + Math.abs(s).toLocaleString('ko-KR') + '원';
+        result.classList.toggle('is-negative', margin < 0);
+        syncChips();
+      }
+      [price, cost, ship, fee].forEach(function (el) {
+        el.addEventListener('input', calc);
+        el.addEventListener('change', calc);
+      });
+      for (var i = 0; i < chips.length; i++) {
+        chips[i].addEventListener('click', function () {
+          fee.value = this.getAttribute('data-fee');
+          calc();
+        });
+      }
+      calc();
+    })();
+  </script>
+</body>
+</html>
