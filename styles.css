@@ -1139,7 +1139,7 @@ html.no-scroll, body.no-scroll { overflow: hidden; }
 
   /* --- demos: catalog --- */
   .catalog-toolbar { margin-bottom: 14px; gap: 8px; }
-  /* v0.3.1: 모바일에서도 5개 탭 전부가 한 화면에 보이도록 줄바꿈(가로 스크롤·오른쪽 잘림 없음) */
+  /* v0.3.1 → v0.4: 모바일에서도 6개 탭 전부가 한 화면에 보이도록 줄바꿈(가로 스크롤·오른쪽 잘림 없음) */
   .filter-tabs { flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; overflow: visible; }
   .filter-tab { height: 34px; padding: 0 11px; gap: 5px; font-size: 12.5px; flex: none; white-space: nowrap; }
   .filter-tab .tab-count { min-width: 18px; height: 18px; padding: 0 5px; font-size: 10.5px; }

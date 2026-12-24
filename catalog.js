@@ -1,12 +1,12 @@
 /* ==========================================================================
-   BY joonoo — Solutions Catalog (v0.3.1)
+   BY joonoo — Solutions Catalog (v0.4)
    --------------------------------------------------------------------------
    이 파일 하나만 고치면 #demos 카탈로그 카드 · 카테고리 필터 개수가 자동 반영됩니다.
    · 상품/데모 1건 = 배열 객체 1개
-   · category 는 아래 4개 중 하나: '정산·엑셀' | '문의·AI' | '대시보드' | 'n8n·Make'
+   · category 는 아래 5개 중 하나: '정산·엑셀' | '문의·AI' | '대시보드' | '웹·랜딩' | 'n8n·Make'
    · kmongUrl 이 null 이면 카드에 '크몽 안전결제 · 오픈 예정' 배지가 표시되고,
      승인 후 크몽 서비스 URL을 넣으면 자동으로 실제 링크(<a target="_blank">)로 바뀝니다.
-   · status: 'ready' = 공개 데모(이미지 클릭 시 확대) / 'coming' = 준비 중 카드
+   · status: 'ready' = 공개 데모(이미지 클릭 시 확대) / 'coming' = 오픈 예정 카드(이미지가 있으면 함께 표시)
    ========================================================================== */
 
 window.BYJOONOO_CATALOG = [
@@ -91,6 +91,58 @@ window.BYJOONOO_CATALOG = [
     demoBadge: '가상 샘플 데이터',
     kmongUrl: null,
     status: 'ready'
+  },
+  {
+    id: 'one-page-landing',
+    category: '웹·랜딩',
+    title: '원페이지 브랜드 랜딩 제작',
+    subtitle: '소상공인·강사·컨설팅용 모바일 최적화 1페이지 + 무료 HTTPS 오픈',
+    summary: '브랜드를 한 장에 담는 모바일 최적화 원페이지 랜딩을 맞춤 디자인으로 제작합니다. 서비스 소개와 강점, 요금, 문의 안내를 한 페이지에 담고 PC·모바일 반응형으로 다듬으며, 공유 미리보기(OG)와 파비콘을 기본 세팅해 무료 HTTPS 호스팅(GitHub Pages)에 연결합니다. 오른쪽 화면은 같은 방식으로 제작해 실제 운영 중인 BY joonoo 사이트 자체입니다.',
+    features: [
+      'PC·모바일 반응형 1페이지 맞춤 디자인',
+      '공유 미리보기(OG)·파비콘 기본 세팅',
+      '무료 HTTPS 호스팅(GitHub Pages) 연결 안내'
+    ],
+    // v0.4: 실제 운영 중인 BY joonoo 사이트 히어로 화면을 그대로 캡처 — 가상 고객 사이트를 만들지 않았습니다.
+    image: 'assets/demo-landing.png',
+    imageWidth: 1800,
+    imageHeight: 1060,
+    imageAlt: 'BY joonoo 사이트 상단(히어로) 실제 화면 캡처 — 같은 방식으로 제작한 자사 원페이지 랜딩 사례',
+    windowUrl: '실제 운영 사례 · junwooan.github.io/by-joonoo',
+    caption: '실제 운영 사례 — BY joonoo 자체가 같은 방식으로 제작·운영 중입니다',
+    meta: '실제 운영 중인 자사 사이트 · GitHub Pages · 2026.12',
+    priceFrom: '190,000원~',
+    duration: '3일',
+    revisions: '수정 1회',
+    demoBadge: '실제 운영 사례',
+    kmongUrl: null,
+    status: 'coming'
+  },
+  {
+    id: 'web-automation-bundle',
+    category: '웹·랜딩',
+    title: '자동화 + 전용 웹 폼 결합 패키지',
+    subtitle: '브랜드 접수 웹페이지 → 구글시트 적재 → AI 답장 초안 통합 세팅',
+    summary: '브랜드 느낌 그대로 만든 전용 모바일 웹 접수 페이지에서 들어온 문의를 구글시트에 자동 적재하고, 유형 분류와 우선순위 태그를 붙인 뒤 AI 답장 초안을 ‘검토대기’로 정리하는 결합 패키지입니다. 답장은 초안까지만 만들고 자동 발송은 넣지 않으며, 화면과 흐름을 담은 매뉴얼 PDF를 함께 드립니다. 아래 화면은 기존 문의 정리 데모를 예시 구성으로 보여 드린 것입니다(가상 샘플 데이터).',
+    features: [
+      '전용 모바일 웹 접수 페이지 1식',
+      '구글시트 자동 적재 · 유형 분류 · 우선순위 태그',
+      'AI 답장 초안 생성 (자동 발송 금지) + 매뉴얼 PDF'
+    ],
+    // v0.4: 기존 문의 정리 데모(가상 샘플 데이터)를 예시 구성으로 재사용 — 새 고객 사례를 지어내지 않습니다.
+    image: 'assets/demo-inquiry.png',
+    imageWidth: 1800,
+    imageHeight: 1060,
+    imageAlt: '웹 폼·메일 문의 3건을 4개 유형으로 분류하고 답장 초안을 구글시트 검토대기에 적재하는 예시 구성 데모 화면 (가상 샘플 데이터)',
+    windowUrl: '예시 구성 · 웹 폼 접수 → 구글시트 → AI 답장 초안',
+    caption: '예시 구성 — 접수 → 구글시트 적재 → AI 답장 초안 (가상 샘플 데이터)',
+    meta: '예시 구성 · 가상 샘플 데이터 · 2026.12',
+    priceFrom: '390,000원~',
+    duration: '7일',
+    revisions: '수정 2회',
+    demoBadge: '예시 구성',
+    kmongUrl: null,
+    status: 'coming'
   }
 ];
 
@@ -100,7 +152,7 @@ window.BYJOONOO_CATALOG = [
 
   {
     id: 'kmong-06-unique-id',             // 영문 소문자·숫자·하이픈, 고유값
-    category: 'n8n·Make',                 // '정산·엑셀' | '문의·AI' | '대시보드' | 'n8n·Make'
+    category: 'n8n·Make',                 // '정산·엑셀' | '문의·AI' | '대시보드' | '웹·랜딩' | 'n8n·Make'
     title: '상품 제목 (크몽 제목과 동일하게)',
     subtitle: '한 줄 부제 — 무엇이 들어와서 무엇이 나오는지',
     summary: '카드에 보일 2~4문장. 실제로 돌려 본 내용만, 과장 없이.',

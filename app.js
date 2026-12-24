@@ -1,4 +1,4 @@
-/* BY joonoo — local prototype interactions (v0.3.1 · no network, no storage) */
+/* BY joonoo — local prototype interactions (v0.4 · no network, no storage) */
 (function () {
   'use strict';
 
@@ -44,10 +44,12 @@
   function catalogCardHtml(item, idx, total) {
     var badge = esc(item.demoBadge || '가상 샘플 데이터');
     var title = esc(item.title);
-    var ready = item.status !== 'coming' && !!item.image;
+    // v0.4: 이미지가 있으면 status 가 'coming'(오픈 예정)이어도 화면을 보여 줍니다 (예: 오픈 예정인 웹·랜딩 상품).
+    var ready = !!item.image;
     var escrow = item.kmongUrl
       ? '<a class="escrow-chip escrow-chip--live" href="' + esc(item.kmongUrl) + '" target="_blank" rel="noopener noreferrer">크몽 안전결제 <span aria-hidden="true">↗</span></a>'
       : '<span class="escrow-chip">크몽 안전결제 · 오픈 예정</span>';
+    var soonPill = item.status === 'coming' ? '<span class="pill pill--soon">오픈 예정</span>' : '';
     var idSafe = esc(item.id);
 
     var media = ready
@@ -80,6 +82,7 @@
           '<div class="catalog-index">' +
             '<span class="num">' + pad2(idx + 1) + ' / ' + pad2(total) + '</span>' +
             '<span class="pill pill--sample">' + badge + '</span>' +
+            soonPill +
             '<span class="catalog-cat">' + esc(item.category) + '</span>' +
           '</div>' +
           '<h3>' + title + '</h3>' +
@@ -218,6 +221,10 @@
     dashboard: {
       label: '손익·마진 대시보드',
       task: '손익·마진 대시보드',
+      // 대시보드(엑셀 템플릿)는 규모 옵션 대신 템플릿 구성을 보여줍니다.
+      scaleLegend: '템플릿 구성',
+      scaleKey: '템플릿 구성',
+      scaleLabels: { s: 'STANDARD · 7시트', m: 'DELUXE · 11시트', l: 'PREMIUM · 15시트' },
       // 카탈로그 '셀러 손익·마진 대시보드 (엑셀)' (크몽 3호 · 자료·템플릿) 기준:
       // 오픈가 STANDARD 35,000원 · DELUXE 59,000원 · PREMIUM 89,000원 (2027-01-05부터 정가 39,000/69,000/99,000원)
       // 디지털 템플릿은 결제 즉시 자동 발송 · 파일 오류 시 구매 후 7일 내 수정본
@@ -235,12 +242,44 @@
         m: { tier: 'advanced', lo: 350000, hi: 450000, days: [7, 10], rev: 3 },
         l: { tier: 'advanced', lo: 450000, hi: null, days: [10, 14], rev: 3, custom: true }
       }
+    },
+    // v0.4: 웹·랜딩 상품 2종 (크몽 오픈 예정 · 카탈로그 카드 시작가와 같은 STANDARD 기준)
+    landing: {
+      label: '원페이지 랜딩 제작',
+      task: '웹 랜딩·전용 폼',
+      scaleLegend: '랜딩 구성',
+      scaleKey: '랜딩 구성',
+      scaleLabels: { s: '1페이지 기본', m: '섹션 확장', l: '폼·예약 연동' },
+      cells: {
+        s: { tier: 'standard', lo: 190000, hi: 290000, days: [3, 5], rev: [1, 2], name: '원페이지 랜딩', en: 'STANDARD', sub: '1페이지 기본 구성 · 반응형 · OG·파비콘' },
+        m: { tier: 'advanced', lo: 290000, hi: 390000, days: [5, 7], rev: [2, 3], name: '원페이지 랜딩', en: 'DELUXE', sub: '섹션 확장 구성 · 문의 폼 연결' },
+        l: { tier: 'advanced', lo: 390000, hi: 490000, days: [7, 10], rev: 3, name: '원페이지 랜딩', en: 'PREMIUM', sub: '폼·예약 연동 포함 맞춤 구성' }
+      }
+    },
+    webbundle: {
+      label: '자동화 + 전용 웹 폼',
+      task: '웹 랜딩·전용 폼',
+      scaleLegend: '결합 범위',
+      scaleKey: '결합 범위',
+      scaleLabels: { s: '기본 구성', m: '앱 1~2개 연동', l: '앱 3개 이상 연동' },
+      cells: {
+        s: { tier: 'advanced', lo: 390000, hi: 590000, days: [7, 10], rev: [2, 3], name: '결합 패키지', en: 'STANDARD', sub: '웹 폼 + 구글시트 + AI 답장 초안' },
+        m: { tier: 'advanced', lo: 590000, hi: 790000, days: [10, 14], rev: 3, name: '결합 패키지', en: 'DELUXE', sub: '기본 구성 + 앱 1~2개 연동' },
+        l: { tier: 'advanced', lo: 790000, hi: null, days: [14, 20], rev: 3, custom: true, name: '결합 패키지', en: 'PREMIUM', sub: '기본 구성 + 앱 3개 이상 맞춤 설계' }
+      }
     }
   };
   var SCALE_LABELS = { s: '1~2개', m: '3~5개', l: '6개 이상' };
-  // 손익·마진 대시보드(엑셀 템플릿) 선택 시에는 규모 옵션을 실제 템플릿 구성으로 바꿔 안내합니다.
-  var SCALE_LABELS_TEMPLATE = { s: 'STANDARD · 7시트', m: 'DELUXE · 11시트', l: 'PREMIUM · 15시트' };
   var RUSH_LABELS = { normal: '일반(표준)', rush: '급행(우선 제작)' };
+
+  function scaleConfig() {
+    var t = CALC_TYPES[calc.type] || {};
+    return {
+      legend: t.scaleLegend || '연동 앱·파일 수',
+      prefix: t.scaleKey ? t.scaleKey + ': ' : '연동 앱/파일: ',
+      labels: t.scaleLabels || SCALE_LABELS
+    };
+  }
 
   var calc = { type: 'settlement', scale: 's', rush: 'normal' };
 
@@ -300,17 +339,16 @@
     var rushNote = document.getElementById('calc-rush-note');
     var box = $('.calc-result');
     var scaleLegend = document.getElementById('calc-scale-legend');
-    var isTemplate = calc.type === 'dashboard';
-    var scaleLabels = isTemplate ? SCALE_LABELS_TEMPLATE : SCALE_LABELS;
+    var sc = scaleConfig();
     if (tierEl) tierEl.textContent = st.name;
     if (subEl) subEl.textContent = st.sub;
     if (badgeEl) badgeEl.textContent = st.en;
     if (priceEl) priceEl.textContent = st.price;
     if (daysEl) daysEl.textContent = st.days;
     if (revEl) revEl.textContent = st.rev;
-    if (scaleLegend) scaleLegend.textContent = isTemplate ? '템플릿 구성' : '연동 앱·파일 수';
+    if (scaleLegend) scaleLegend.textContent = sc.legend;
     $all('.calc-opt[data-calc="scale"]').forEach(function (b) {
-      b.textContent = scaleLabels[b.getAttribute('data-value')];
+      b.textContent = sc.labels[b.getAttribute('data-value')];
     });
     $all('.calc-opt[data-calc="rush"]').forEach(function (b) {
       b.disabled = !!st.instant;
@@ -339,8 +377,9 @@
     var card = document.getElementById('diag-card');
     var diag = document.getElementById('diagnostic');
 
-    var scaleLabel = (calc.type === 'dashboard' ? SCALE_LABELS_TEMPLATE : SCALE_LABELS)[calc.scale];
-    var line = '[계산기] 업무: ' + st.typeDef.label + ' · ' + (calc.type === 'dashboard' ? '템플릿 구성: ' : '연동 앱/파일: ') + scaleLabel +
+    var sc = scaleConfig();
+    var scaleLabel = sc.labels[calc.scale];
+    var line = '[계산기] 업무: ' + st.typeDef.label + ' · ' + sc.prefix + scaleLabel +
       ' · 일정: ' + RUSH_LABELS[calc.rush] + ' · 추천: ' + st.name + (st.en ? ' ' + st.en : '') +
       ' · 예상 ' + st.price + ' / ' + st.days + ' (참고용 추정)';
 
