@@ -113,6 +113,42 @@
       .card, .result { padding: 16px; }
       .input-row input { font-size: 17px; }
     }
+
+    /* ---- v0.5.0 공통 헤더 메뉴 (홈 · 솔루션 · 매뉴얼·FAQ · 계산기 · 무료 진단) + 모바일 하단 CTA ---- */
+    .mc-header { position: sticky; top: 0; z-index: 30; background: rgba(7,12,24,.88); -webkit-backdrop-filter: saturate(150%) blur(14px); backdrop-filter: saturate(150%) blur(14px); border-bottom: 1px solid rgba(255,255,255,.07); }
+    .mc-header-inner { max-width: 1180px; margin: 0 auto; padding: 0 24px; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .mc-brand { display: inline-flex; align-items: center; gap: 12px; color: #F8FAFC; }
+    .mc-brand img { width: 36px; height: 36px; border-radius: 10px; box-shadow: 0 0 0 1px rgba(45,212,191,.28); }
+    .mc-brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .mc-brand-name { font-size: 16.5px; font-weight: 700; letter-spacing: -.01em; }
+    .mc-brand-sub { font-size: 10.5px; letter-spacing: .17em; text-transform: uppercase; color: rgba(148,163,184,.9); font-weight: 600; margin-top: 2px; }
+    .mc-nav { display: flex; align-items: center; gap: 4px; }
+    .mc-nav a { position: relative; padding: 8px 14px; font-size: 14.5px; font-weight: 500; color: rgba(203,213,225,.86); border-radius: 8px; }
+    .mc-nav a:hover { color: #fff; background: rgba(255,255,255,.06); }
+    .mc-nav a[aria-current="page"] { color: #fff; background: rgba(255,255,255,.06); }
+    .mc-nav a[aria-current="page"]::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 2px; height: 2px; border-radius: 2px; background: var(--teal-400); }
+    .mc-nav .mc-nav-cta { margin-left: 12px; padding: 0 16px; height: 40px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 700; color: #03211E; background: linear-gradient(180deg, #2DD4BF 0%, #14B8A6 100%); border-radius: 10px; }
+    .mc-nav .mc-nav-cta:hover { background: var(--teal-600); color: #fff; }
+    .mc-menu-toggle { display: none; flex-direction: column; justify-content: center; gap: 5px; width: 42px; height: 42px; padding: 0 10px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14); border-radius: 10px; cursor: pointer; }
+    .mc-menu-toggle span { display: block; height: 1.6px; width: 100%; background: #E2E8F0; border-radius: 2px; }
+    .mc-mobile-menu { display: none; position: absolute; left: 0; right: 0; top: 64px; background: #070C18; border-bottom: 1px solid rgba(255,255,255,.08); padding: 14px 24px 26px; flex-direction: column; gap: 4px; }
+    .mc-mobile-menu.is-open { display: flex; }
+    .mc-mobile-menu a { padding: 14px 4px; font-size: 16.5px; font-weight: 500; color: #E2E8F0; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .mc-mobile-menu a[aria-current="page"] { color: var(--teal-300); }
+    .mc-mobile-menu .mc-nav-cta { margin-top: 14px; border-bottom: 0; text-align: center; background: var(--teal-500); color: #03211E; border-radius: 12px; font-weight: 700; }
+    .mc-cta-bar { display: none; }
+    @media (max-width: 900px) {
+      .mc-nav { display: none; }
+      .mc-menu-toggle { display: flex; }
+    }
+    @media (max-width: 768px) {
+      .mc-header-inner { padding: 0 16px; }
+      .mc-cta-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; display: flex; align-items: center; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.95); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-top: 1px solid var(--line); box-shadow: 0 -14px 30px -20px rgba(11,17,32,.45); }
+      .mc-cta-bar a { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 46px; padding: 0 12px; border-radius: 12px; flex: 1; font-size: 14.5px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+      .mc-cta-primary { flex: 1.15; background: linear-gradient(180deg, #2DD4BF 0%, #14B8A6 100%); color: #03211E; }
+      .mc-cta-ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+      .foot { padding-bottom: 74px; }
+    }
   </style>
   <!-- Google Analytics 4 (GA4) — BY joonoo · 측정 ID G-9P5KVBPLBH -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-9P5KVBPLBH"></script>
@@ -132,13 +168,30 @@
   </script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="index.html" aria-label="BY joonoo 홈으로">
-        <img src="assets/logo-mark.png" alt="" width="32" height="32">
-        <span>BY joonoo<small>무료 계산기</small></span>
+  <!-- v0.5.0 공통 헤더 메뉴 (홈 · 솔루션 · 매뉴얼·FAQ · 계산기 · 무료 진단) -->
+  <header class="mc-header">
+    <div class="mc-header-inner">
+      <a class="mc-brand" href="index.html" aria-label="BY joonoo 홈">
+        <img src="assets/logo-mark.png" alt="" width="36" height="36">
+        <span class="mc-brand-text"><span class="mc-brand-name">BY joonoo</span><span class="mc-brand-sub">Automation Studio</span></span>
       </a>
-      <a class="back" href="index.html">← BY joonoo 홈</a>
+      <nav class="mc-nav" aria-label="주요 메뉴">
+        <a href="index.html">홈</a>
+        <a href="solutions.html">솔루션</a>
+        <a href="guide.html">매뉴얼·FAQ</a>
+        <a href="margin-calculator.html" aria-current="page">계산기</a>
+        <a class="mc-nav-cta" href="diagnostic.html">무료 진단</a>
+      </nav>
+      <button class="mc-menu-toggle" type="button" aria-expanded="false" aria-controls="mc-mobile-menu" aria-label="메뉴 열기">
+        <span></span><span></span>
+      </button>
+    </div>
+    <div class="mc-mobile-menu" id="mc-mobile-menu">
+      <a href="index.html">홈</a>
+      <a href="solutions.html">솔루션</a>
+      <a href="guide.html">매뉴얼·FAQ</a>
+      <a href="margin-calculator.html" aria-current="page">계산기</a>
+      <a class="mc-nav-cta" href="diagnostic.html">무료 진단 신청</a>
     </div>
   </header>
 
@@ -216,9 +269,15 @@
     </section>
 
     <p class="foot">
-      이 계산기는 입력한 숫자를 서버로 보내지 않고 이 브라우저 안에서만 계산합니다. 수수료율은 2026년 12월 기준 공시 요율(스마트스토어 Npay 일반 3.630% + 판매수수료 3%, 쿠팡 가전·생활 7.8% × 부가세 1.1)을 예시로 넣은 것이며, 실제 요율은 판매자센터 공지로 확인해 주세요. · <a href="index.html">BY joonoo 홈</a>
+      이 계산기는 입력한 숫자를 서버로 보내지 않고 이 브라우저 안에서만 계산합니다. 수수료율은 2026년 12월 기준 공시 요율(스마트스토어 Npay 일반 3.630% + 판매수수료 3%, 쿠팡 가전·생활 7.8% × 부가세 1.1)을 예시로 넣은 것이며, 실제 요율은 판매자센터 공지로 확인해 주세요. · <a href="index.html">BY joonoo 홈</a> · <a href="solutions.html#calculator">예상 견적 계산기</a> · <span class="mono">운영 중 · v0.5.0</span>
     </p>
   </main>
+
+  <!-- v0.5.0 모바일 하단 고정 CTA 바 (<= 768px 전용) -->
+  <div class="mc-cta-bar" role="region" aria-label="빠른 신청 바로가기">
+    <a class="mc-cta-primary" href="diagnostic.html">무료 1차 진단</a>
+    <a class="mc-cta-ghost" href="https://kmong.com/@byjoonoo" target="_blank" rel="noopener noreferrer">크몽 상품 보기 <span aria-hidden="true">↗</span></a>
+  </div>
 
   <script>
     (function () {
@@ -292,6 +351,20 @@
         transport_type: 'beacon'
       });
     });
+  </script>
+  <script>
+    /* v0.5.0 모바일 메뉴 토글 */
+    (function () {
+      var t = document.querySelector('.mc-menu-toggle');
+      var m = document.getElementById('mc-mobile-menu');
+      if (!t || !m) return;
+      t.addEventListener('click', function () {
+        var open = t.getAttribute('aria-expanded') !== 'true';
+        t.setAttribute('aria-expanded', open ? 'true' : 'false');
+        m.classList.toggle('is-open', open);
+      });
+      m.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { t.setAttribute('aria-expanded', 'false'); m.classList.remove('is-open'); }); });
+    })();
   </script>
 </body>
 </html>

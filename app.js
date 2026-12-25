@@ -1,4 +1,4 @@
-/* BY joonoo — local prototype interactions (v0.4.2 · no network, no storage) */
+/* BY joonoo — local prototype interactions (v0.5.0 · no network, no storage) */
 (function () {
   'use strict';
 
@@ -117,7 +117,8 @@
     var wrap = document.getElementById('video-showcase');
     var vgrid = document.getElementById('video-grid');
     if (!wrap || !vgrid) return;
-    var vids = ITEMS.filter(function (it) { return !!it.demoVideoUrl; });
+    var vids = ITEMS.filter(function (it) { return !!it.demoVideoUrl; })
+      .sort(function (a, b) { return (a.demoVideoOrder || 9) - (b.demoVideoOrder || 9); });
     if (!vids.length) { wrap.hidden = true; return; }
     vgrid.innerHTML = vids.map(function (it) {
       var t = esc(it.title);
@@ -125,7 +126,7 @@
         '<button type="button" class="video-poster" data-video="' + esc(it.demoVideoUrl) + '" data-video-title="' + t + '" aria-label="' + t + ' 작동 영상 보기">' +
           '<img src="' + esc(it.image) + '" alt="' + esc(it.imageAlt) + '" loading="lazy">' +
           '<span class="video-play" aria-hidden="true">▶</span>' +
-          '<span class="video-dur">25초</span>' +
+          '<span class="video-dur">' + esc(it.demoVideoDur || '25초') + '</span>' +
         '</button>' +
         '<div class="video-body">' +
           '<p class="video-kicker">' + esc(it.demoVideoLabel || '작동 영상') + '</p>' +
@@ -197,9 +198,10 @@
     }
   }
 
+  // v0.5.0: 영상 스트립은 카탈로그 그리드가 없는 페이지(index.html)에서도 렌더링
+  renderVideoShowcase();
   if (grid) {
     renderCatalog();
-    renderVideoShowcase();
     filterTabs.forEach(function (tab) {
       tab.addEventListener('click', function () { applyFilter(tab.getAttribute('data-filter')); });
     });
@@ -259,11 +261,11 @@
       scaleLabels: { s: 'STANDARD · 7시트', m: 'DELUXE · 11시트', l: 'PREMIUM · 15시트' },
       // 카탈로그 '셀러 손익·마진 대시보드 (엑셀)' (크몽 3호 · 자료·템플릿) 기준:
       // 오픈가 STANDARD 35,000원 · DELUXE 59,000원 · PREMIUM 89,000원 (2027-01-05부터 정가 39,000/69,000/99,000원)
-      // 디지털 템플릿은 결제 즉시 자동 발송 · 파일 오류 시 구매 후 7일 내 수정본
+      // v0.5.0: 3호 안전장치 통일 — 구매 후 14일 동일 원인 오류 무상 케어 (결제 즉시 다운로드)
       cells: {
-        s: { tier: 'basic', lo: 35000, hi: 35000, days: [0, 0], rev: '7일 내 수정본', instant: true, name: '엑셀 템플릿', en: 'STANDARD', sub: '엑셀 7시트 + 가이드 PDF 2종' },
-        m: { tier: 'basic', lo: 59000, hi: 59000, days: [0, 0], rev: '7일 내 수정본', instant: true, name: '엑셀 템플릿', en: 'DELUXE', sub: '엑셀 11시트 + 세금 가이드' },
-        l: { tier: 'basic', lo: 89000, hi: 89000, days: [0, 0], rev: '7일 내 수정본', instant: true, name: '엑셀 템플릿', en: 'PREMIUM', sub: '엑셀 15시트 + 재고·가격 가이드' }
+        s: { tier: 'basic', lo: 35000, hi: 35000, days: [0, 0], rev: '14일 무상 케어', instant: true, name: '엑셀 템플릿', en: 'STANDARD', sub: '엑셀 7시트 + 가이드 PDF 2종' },
+        m: { tier: 'basic', lo: 59000, hi: 59000, days: [0, 0], rev: '14일 무상 케어', instant: true, name: '엑셀 템플릿', en: 'DELUXE', sub: '엑셀 11시트 + 세금 가이드' },
+        l: { tier: 'basic', lo: 89000, hi: 89000, days: [0, 0], rev: '14일 무상 케어', instant: true, name: '엑셀 템플릿', en: 'PREMIUM', sub: '엑셀 15시트 + 재고·가격 가이드' }
       }
     },
     integration: {
@@ -400,41 +402,30 @@
     if (box) box.setAttribute('data-tier', st.tier);
   }
 
+  // v0.5.0: 계산기 → diagnostic.html 쿼리스트링 자동 전달 (?task=&tool=&time=&note=)
+  var CALC_TOOLS = {
+    settlement: ['스마트스토어·쿠팡', '엑셀'],
+    inquiry: ['메일', '구글시트'],
+    dashboard: ['스마트스토어·쿠팡', '엑셀'],
+    integration: ['n8n·Make'],
+    landing: ['아직 없음'],
+    webbundle: ['n8n·Make']
+  };
+
   function calcApply() {
     var st = calcState();
-    var form = document.getElementById('diagnostic-form');
-    var memo = document.getElementById('field-memo');
-    var hint = document.getElementById('form-hint');
-    var result = document.getElementById('diag-result');
-    var card = document.getElementById('diag-card');
-    var diag = document.getElementById('diagnostic');
-
     var sc = scaleConfig();
     var scaleLabel = sc.labels[calc.scale];
     var line = '[계산기] 업무: ' + st.typeDef.label + ' · ' + sc.prefix + scaleLabel +
       ' · 일정: ' + RUSH_LABELS[calc.rush] + ' · 추천: ' + st.name + (st.en ? ' ' + st.en : '') +
       ' · 예상 ' + st.price + ' / ' + st.days + ' (참고용 추정)';
-
-    if (form) {
-      var radio = form.querySelector('input[name="task"][value="' + st.typeDef.task + '"]');
-      if (radio) radio.checked = true;
-      if (hint) hint.textContent = '';
-    }
-    if (memo) {
-      var existing = memo.value.trim();
-      if (!existing || existing.indexOf('[계산기]') === 0) memo.value = line;
-      else memo.value = existing + '\n' + line;
-      memo.dispatchEvent(new Event('input', { bubbles: true }));
-    }
-    if (result) result.classList.remove('is-shown');
-
-    if (diag) diag.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (card) {
-      card.classList.remove('is-flash');
-      void card.offsetWidth; // restart the highlight animation
-      card.classList.add('is-flash');
-      window.setTimeout(function () { card.classList.remove('is-flash'); }, 2400);
-    }
+    var tools = (CALC_TOOLS[calc.type] || []).join(',');
+    var qs = new URLSearchParams();
+    qs.set('task', st.typeDef.task);
+    if (tools) qs.set('tool', tools);
+    qs.set('time', RUSH_LABELS[calc.rush]);
+    qs.set('note', line);
+    window.location.href = 'diagnostic.html?' + qs.toString();
     return line;
   }
 
@@ -886,6 +877,69 @@
         if (first) first.focus();
       });
     }
+  }
+
+  /* ======================================================================
+     10-B. v0.5.0 — diagnostic.html 쿼리스트링 프리필
+           (?task=...&tool=...&time=...&note=... → Q1·Q2·Q3·Q4 자동 채움)
+     ====================================================================== */
+  if (form) {
+    try {
+      var qp = new URLSearchParams(window.location.search);
+      var qTask = (qp.get('task') || '').trim();
+      var qTool = (qp.get('tool') || '').trim();
+      var qTime = (qp.get('time') || '').trim();
+      var qNote = (qp.get('note') || '').trim();
+      if (qTask || qTool || qTime || qNote) {
+        var prefilled = [];
+        if (qTask) {
+          $all('input[name="task"]', form).forEach(function (r) {
+            if (r.value === qTask) r.checked = true;
+          });
+          prefilled.push(['업무 유형', qTask]);
+        }
+        if (qTool) {
+          var toolList = qTool.split(',').map(function (t) { return t.trim(); }).filter(Boolean);
+          var matchedTools = [];
+          $all('input[name="tools"]', form).forEach(function (c) {
+            if (toolList.indexOf(c.value) !== -1) { c.checked = true; matchedTools.push(c.value); }
+          });
+          if (matchedTools.length) prefilled.push(['사용 도구', matchedTools.join(', ')]);
+        }
+        if (qTime) {
+          var hoursSel = form.querySelector('#field-hours');
+          var matchedTime = false;
+          if (hoursSel) {
+            $all('option', hoursSel).forEach(function (o) { if (o.value === qTime) matchedTime = true; });
+            if (matchedTime) hoursSel.value = qTime;
+          }
+          prefilled.push(['희망 일정', qTime + (matchedTime ? '' : ' (계산기 선택값)')]);
+        }
+        if (qNote) {
+          var memoEl = form.querySelector('#field-memo');
+          if (memoEl) {
+            var cur = memoEl.value.trim();
+            if (!cur || cur.indexOf('[계산기]') === 0) memoEl.value = qNote;
+            else memoEl.value = cur + '\n' + qNote;
+            memoEl.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          prefilled.push(['계산기 메모', qNote]);
+        }
+        var banner = document.getElementById('prefill-banner');
+        var listEl = document.getElementById('prefill-list');
+        if (banner && listEl) {
+          listEl.innerHTML = prefilled.map(function (pair) {
+            return '<li><strong>' + esc(pair[0]) + '</strong><span>' + esc(pair[1]) + '</span></li>';
+          }).join('');
+          banner.hidden = false;
+        }
+        var cardEl = document.getElementById('diag-card');
+        if (cardEl) {
+          cardEl.classList.add('is-flash');
+          window.setTimeout(function () { cardEl.classList.remove('is-flash'); }, 2400);
+        }
+      }
+    } catch (err) { /* URLSearchParams 미지원 환경은 무시 */ }
   }
 
   /* ======================================================================
