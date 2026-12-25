@@ -756,12 +756,26 @@
   });
 
   /* ======================================================================
-     10. Free diagnostic form (client-side preview only)
+     10. Free diagnostic form → Google Forms 접수
+         (BY joonoo 무료 1차 진단 접수 · 응답은 연결된 구글시트에 저장 + 담당자 메일 알림)
      ====================================================================== */
+  var DIAG_FORM = {
+    endpoint: 'https://docs.google.com/forms/d/e/1FAIpQLSdohZ1XnnqeCSHwue47d6sMKSYGPpNtVh5XqxM44wKMlfBy1A/formResponse',
+    viewUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSdohZ1XnnqeCSHwue47d6sMKSYGPpNtVh5XqxM44wKMlfBy1A/viewform',
+    entries: {
+      task: 'entry.262110039',
+      tools: 'entry.1361946082',
+      hours: 'entry.787877072',
+      memo: 'entry.860157395'
+    }
+  };
   var form = document.getElementById('diagnostic-form');
   var result = document.getElementById('diag-result');
   var hint = document.getElementById('form-hint');
   if (form && result) {
+    var submitBtn = form.querySelector('[type="submit"]');
+    var submitLabel = submitBtn ? submitBtn.innerHTML : '';
+    var sending = false;
     var resetBtn = result.querySelector('[data-reset]');
     var buildResult = function () {
       var task = form.querySelector('input[name="task"]:checked');
@@ -775,8 +789,21 @@
       result.querySelector('[data-out="memo"]').textContent = memo && memo.value.trim() ? memo.value.trim() : '입력 없음';
     };
 
+    var setSending = function (on) {
+      sending = on;
+      if (!submitBtn) return;
+      submitBtn.disabled = on;
+      submitBtn.innerHTML = on ? '접수 중…' : submitLabel;
+    };
+
+    var showFallback = function () {
+      if (!hint) return;
+      hint.innerHTML = '전송이 되지 않았습니다. 잠시 후 다시 시도하시거나 <a href="' + DIAG_FORM.viewUrl + '" target="_blank" rel="noopener noreferrer">Google 설문지로 직접 보내 주세요</a>.';
+    };
+
     form.addEventListener('submit', function (e) {
-      e.preventDefault(); // local prototype — never sends anything
+      e.preventDefault();
+      if (sending) return;
       var task = form.querySelector('input[name="task"]:checked');
       if (!task) {
         hint.textContent = '업무 유형을 하나 선택해 주세요.';
@@ -784,10 +811,44 @@
         if (first) first.focus();
         return;
       }
+      var tools = $all('input[name="tools"]:checked', form).map(function (i) { return i.value; });
+      var hours = form.querySelector('#field-hours');
+      var memo = form.querySelector('#field-memo');
+      var memoText = memo ? memo.value.trim() : '';
+
       hint.textContent = '';
       buildResult();
-      result.classList.add('is-shown');
-      result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      setSending(true);
+
+      var body = new URLSearchParams();
+      body.append(DIAG_FORM.entries.task, task.value);
+      tools.forEach(function (t) { body.append(DIAG_FORM.entries.tools, t); });
+      if (hours && hours.value) body.append(DIAG_FORM.entries.hours, hours.value);
+      if (memoText) body.append(DIAG_FORM.entries.memo, memoText);
+
+      fetch(DIAG_FORM.endpoint, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: body.toString()
+      }).then(function () {
+        // no-cors 요청은 응답 내용을 읽을 수 없으므로(opaque) 요청 완료 시점에 접수 완료 화면을 보여 준다.
+        setSending(false);
+        result.classList.add('is-shown');
+        result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'diagnostic_submit', {
+            task: task.value,
+            tools: tools.join(', '),
+            hours: hours && hours.value ? hours.value : '',
+            has_memo: memoText ? 'yes' : 'no',
+            transport_type: 'beacon'
+          });
+        }
+      }).catch(function () {
+        setSending(false);
+        showFallback();
+      });
     });
 
     form.querySelectorAll('input[name="task"]').forEach(function (input) {
@@ -797,6 +858,8 @@
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
         result.classList.remove('is-shown');
+        if (hint) hint.textContent = '';
+        setSending(false);
         var first = form.querySelector('input[name="task"]');
         if (first) first.focus();
       });
