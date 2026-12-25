@@ -766,7 +766,9 @@
       task: 'entry.262110039',
       tools: 'entry.1361946082',
       hours: 'entry.787877072',
-      memo: 'entry.860157395'
+      memo: 'entry.860157395',
+      // v0.4.5: Q5 회신받을 이메일 또는 연락처 (Google Form 단답형 · 필수)
+      contact: 'entry.92299928'
     }
   };
   var form = document.getElementById('diagnostic-form');
@@ -781,11 +783,13 @@
       var task = form.querySelector('input[name="task"]:checked');
       var tools = $all('input[name="tools"]:checked', form).map(function (i) { return i.value; });
       var hours = form.querySelector('#field-hours');
+      var contact = form.querySelector('#field-contact');
       var memo = form.querySelector('#field-memo');
 
       result.querySelector('[data-out="task"]').textContent = task ? task.value : '—';
       result.querySelector('[data-out="tools"]').textContent = tools.length ? tools.join(', ') : '선택 없음';
       result.querySelector('[data-out="hours"]').textContent = hours && hours.value ? hours.options[hours.selectedIndex].text : '선택 없음';
+      result.querySelector('[data-out="contact"]').textContent = contact && contact.value.trim() ? contact.value.trim() : '—';
       result.querySelector('[data-out="memo"]').textContent = memo && memo.value.trim() ? memo.value.trim() : '입력 없음';
     };
 
@@ -811,6 +815,14 @@
         if (first) first.focus();
         return;
       }
+      var contactInput = form.querySelector('#field-contact');
+      var contactText = contactInput ? contactInput.value.trim() : '';
+      if (!contactText) {
+        hint.textContent = '회신받을 이메일 또는 연락처를 입력해 주세요.';
+        if (contactInput) { contactInput.classList.add('is-invalid'); contactInput.focus(); }
+        return;
+      }
+      if (contactInput) contactInput.classList.remove('is-invalid');
       var tools = $all('input[name="tools"]:checked', form).map(function (i) { return i.value; });
       var hours = form.querySelector('#field-hours');
       var memo = form.querySelector('#field-memo');
@@ -825,6 +837,7 @@
       tools.forEach(function (t) { body.append(DIAG_FORM.entries.tools, t); });
       if (hours && hours.value) body.append(DIAG_FORM.entries.hours, hours.value);
       if (memoText) body.append(DIAG_FORM.entries.memo, memoText);
+      body.append(DIAG_FORM.entries.contact, contactText);
 
       fetch(DIAG_FORM.endpoint, {
         method: 'POST',
@@ -842,6 +855,7 @@
             tools: tools.join(', '),
             hours: hours && hours.value ? hours.value : '',
             has_memo: memoText ? 'yes' : 'no',
+            has_contact: 'yes',
             transport_type: 'beacon'
           });
         }
@@ -854,6 +868,14 @@
     form.querySelectorAll('input[name="task"]').forEach(function (input) {
       input.addEventListener('change', function () { if (hint) hint.textContent = ''; });
     });
+
+    var contactField = form.querySelector('#field-contact');
+    if (contactField) {
+      contactField.addEventListener('input', function () {
+        contactField.classList.remove('is-invalid');
+        if (hint) hint.textContent = '';
+      });
+    }
 
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
@@ -881,4 +903,19 @@
     if (card) params.item_id = card.getAttribute('data-id');
     window.gtag('event', 'kmong_click', params);
   });
+
+  /* ======================================================================
+     12. v0.4.5 — Mobile sticky CTA bar: hide while #diagnostic is in view
+         (<= 768px only; desktop bar is display:none via styles.css)
+     ====================================================================== */
+  var ctaBar = document.getElementById('mobile-cta-bar');
+  var diagSection = document.getElementById('diagnostic');
+  if (ctaBar && diagSection && 'IntersectionObserver' in window) {
+    var ctaObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        ctaBar.classList.toggle('is-hidden', entry.isIntersecting);
+      });
+    }, { threshold: 0.08 });
+    ctaObserver.observe(diagSection);
+  }
 })();
