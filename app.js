@@ -802,4 +802,20 @@
       });
     }
   }
+
+  /* ======================================================================
+     11. GA4 — 크몽 안전결제 버튼 클릭 이벤트 (kmong_click)
+     ====================================================================== */
+  doc.addEventListener('click', function (e) {
+    var link = e.target && e.target.closest ? e.target.closest('a[href*="kmong.com"]') : null;
+    if (!link || typeof window.gtag !== 'function') return;
+    var card = link.closest('[data-id]');
+    var params = {
+      link_url: link.href,
+      link_text: (link.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 100),
+      transport_type: 'beacon'
+    };
+    if (card) params.item_id = card.getAttribute('data-id');
+    window.gtag('event', 'kmong_click', params);
+  });
 })();
