@@ -9,11 +9,16 @@
   <link rel="canonical" href="https://junwooan.github.io/by-joonoo/">
   <meta http-equiv="refresh" content="0; url=index.html">
   <script>
-    /* Old address → single-page anchor. Keeps deep links working (e.g. #portfolio → #demos). */
+    /* Old address → v1.0.0 anchors. Keeps deep links from earlier versions working. */
     (function () {
-      var map = { '#portfolio': '#demos', '#top': '#top' };
+      var map = {
+        '#portfolio': '#lineup', '#demos': '#lineup', '#solutions': '#compare',
+        '#pricing': 'solutions.html#pricing', '#calculator': 'solutions.html#calculator',
+        '#diagnostic': 'diagnostic.html', '#faq': 'guide.html#faq', '#top': '#top'
+      };
       var h = window.location.hash || '';
-      window.location.replace('index.html' + (map[h] || h || ''));
+      var target = map[h] || h || '';
+      window.location.replace((target.charAt(0) === '#' ? 'index.html' + target : target) || 'index.html');
     })();
   </script>
   <!-- Google Analytics 4 (GA4) — BY joonoo · 측정 ID G-9P5KVBPLBH -->

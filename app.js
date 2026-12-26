@@ -1,4 +1,4 @@
-/* BY joonoo — local prototype interactions (v0.5.0 · no network, no storage) */
+/* BY joonoo — local interactions (v1.0.0 · no network, no storage) */
 (function () {
   'use strict';
 
@@ -16,103 +16,135 @@
   var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
 
   /* ======================================================================
-     1. Catalog (catalog.js) → #demos grid + category filter tabs
+     1. Lineup (catalog.js) → compare table + product cards + filter + video showcase  (v1.0.0)
      ====================================================================== */
   var ITEMS = Array.isArray(window.BYJOONOO_CATALOG) ? window.BYJOONOO_CATALOG.slice() : [];
   var grid = document.getElementById('catalog-grid');
+  var compareRows = document.getElementById('compare-rows');
   var filterTabs = $all('.filter-tab');
   var catalogCount = document.getElementById('catalog-count');
   var activeFilter = 'all';
+  var HAS_LIGHTBOX = !!document.getElementById('lightbox');
 
-  var EMPTY_STATES = {
-    'n8n·Make': {
-      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7.2 6h9.6M6.2 8l4.6 8M17.8 8l-4.6 8"/></svg>',
-      title: '맞춤 연동 세팅 상담 가능',
-      text: 'n8n·Make 다중 앱 연동은 공개 샘플 파일을 준비 중입니다. 샘플 파일을 확인한 뒤 필요한 흐름을 설계해 드리고, 예상 견적은 계산기에서 먼저 확인하실 수 있습니다.',
-      cta: '계산기에서 예상 견적 보기',
-      href: '#calculator'
+  var STATUS_META = {
+    live: { label: '판매중', cls: 'pill--live', short: '판매중' },
+    ready: { label: '출시 준비 완료', cls: 'pill--ready', short: '출시 준비 완료' }
+  };
+  var ARROW_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  var TREND_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>';
+
+  function statusPill(item) {
+    var m = STATUS_META[item.status] || STATUS_META.ready;
+    return '<span class="pill ' + m.cls + '"><i class="dot" aria-hidden="true"></i>' + m.label + '</span>';
+  }
+
+  function inquiryHref(item) {
+    var qs = new URLSearchParams();
+    if (item.inquiryTask) qs.set('task', item.inquiryTask);
+    qs.set('note', item.inquiryNote || ('사전 문의: ' + item.no + '호 ' + item.title + ' (출시 준비 완료)'));
+    return 'diagnostic.html?' + qs.toString();
+  }
+
+  function tierChipsHtml(item) {
+    return '<div class="card-tiers" aria-label="' + esc(item.no) + '호 3단 가격">' + (item.tiers || []).map(function (t) {
+      return '<div class="tier-chip"><span class="tier-label">' + esc(t.label) + '</span><strong class="tier-price">' + esc(t.price) + '</strong><span class="tier-meta">' + esc(t.meta) + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  function actionsHtml(item) {
+    var title = esc(item.title);
+    var out = [];
+    if (item.demoVideoUrl) {
+      out.push('<button type="button" class="catalog-video-btn" data-video="' + esc(item.demoVideoUrl) + '" data-video-title="' + title + '" aria-label="' + title + ' 작동 영상 보기">▶ ' + esc(item.demoVideoLabel || '작동 영상 보기') + '</button>');
     }
-  };
-  var DEFAULT_EMPTY = {
-    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
-    title: '준비 중인 데모입니다',
-    text: '이 카테고리의 데모는 준비 중입니다. 비슷한 업무의 예상 견적은 계산기에서 확인하실 수 있습니다.',
-    cta: '계산기에서 예상 견적 보기',
-    href: '#calculator'
-  };
+    if (item.status === 'live' && item.kmongUrl) {
+      out.push('<a class="escrow-chip escrow-chip--live" href="' + esc(item.kmongUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + title + ' — 크몽 안전결제 바로가기 (새 탭)">크몽 안전결제 바로가기 <span aria-hidden="true">↗</span></a>');
+    } else {
+      out.push('<a class="escrow-chip inquiry-chip" href="' + esc(inquiryHref(item)) + '" aria-label="' + title + ' — 사전 문의 신청">사전 문의 · 출시 알림 받기 ' + ARROW_SVG + '</a>');
+    }
+    out.push('<a class="catalog-link" href="diagnostic.html">무료 진단 →</a>');
+    return out.join('');
+  }
 
   function catalogCardHtml(item, idx, total) {
     var badge = esc(item.demoBadge || '가상 샘플 데이터');
     var title = esc(item.title);
-    // v0.4: 이미지가 있으면 status 가 'coming'(오픈 예정)이어도 화면을 보여 줍니다 (예: 오픈 예정인 웹·랜딩 상품).
-    var ready = !!item.image;
-    // v0.4.2: 승인된 상품은 실제 크몽 공개 페이지로 새 탭 이동하는 버튼으로 렌더링
-    var escrow = item.kmongUrl
-      ? '<a class="escrow-chip escrow-chip--live" href="' + esc(item.kmongUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + title + ' — 크몽 안전결제 바로가기 (새 탭)">크몽 안전결제 바로가기 <span aria-hidden="true">↗</span></a>'
-      : '<span class="escrow-chip">크몽 안전결제 · 오픈 예정</span>';
-    var soonPill = item.status === 'coming' ? '<span class="pill pill--soon">오픈 예정</span>' : '';
     var idSafe = esc(item.id);
-    // v0.4.3: demoVideoUrl 이 있는 카드만 '작동 영상 보기' 버튼 (클릭 시에만 iframe 로드)
-    var videoBtn = item.demoVideoUrl
-      ? '<button type="button" class="catalog-video-btn" data-video="' + esc(item.demoVideoUrl) + '" data-video-title="' + title + '" aria-label="' + title + ' 작동 영상 보기">▶ ' + esc(item.demoVideoLabel || '작동 영상 보기') + '</button>'
-      : '';
-
-    var media = ready
-      ? '<div class="catalog-media">' +
-          '<div class="window window--light">' +
-            '<div class="window-bar">' +
-              '<span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
-              '<span class="window-url">' + esc(item.windowUrl || ('demo · ' + item.title)) + '</span>' +
-              '<span class="window-tag">' + badge + '</span>' +
-            '</div>' +
-            '<div class="window-body">' +
-              '<button type="button" class="shot-btn" data-lightbox data-src="' + esc(item.image) + '" data-caption="' + esc(item.caption || item.title) + '" data-alt="' + esc(item.imageAlt) + '" aria-label="' + title + ' 데모 화면 크게 보기">' +
-                '<img src="' + esc(item.image) + '" width="' + (item.imageWidth || 1800) + '" height="' + (item.imageHeight || 1060) + '" loading="lazy" alt="' + esc(item.imageAlt) + '">' +
-                '<span class="shot-btn-label" aria-hidden="true">크게 보기 ↗</span>' +
-              '</button>' +
-            '</div>' +
+    var media;
+    if (item.image) {
+      var imgTag = '<img src="' + esc(item.image) + '" width="' + (item.imageWidth || 1600) + '" height="' + (item.imageHeight || 1000) + '" loading="lazy" decoding="async" alt="' + esc(item.imageAlt || item.title) + '">';
+      var shot = HAS_LIGHTBOX
+        ? '<button type="button" class="shot-btn" data-lightbox data-src="' + esc(item.image) + '" data-caption="' + esc(item.caption || item.title) + '" data-alt="' + esc(item.imageAlt || item.title) + '" aria-label="' + title + ' 데모 화면 크게 보기">' + imgTag + '<span class="shot-btn-label" aria-hidden="true">크게 보기 ↗</span></button>'
+        : imgTag;
+      media = '<div class="card-media">' +
+        '<div class="window">' +
+          '<div class="window-bar">' +
+            '<span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
+            '<span class="window-url">' + esc(item.windowUrl || ('demo · ' + item.title)) + '</span>' +
+            '<span class="window-tag">' + badge + '</span>' +
           '</div>' +
-          (item.caption ? '<p class="catalog-caption">' + esc(item.caption) + '</p>' : '') +
-        '</div>'
-      : '<div class="catalog-media catalog-media--soon"><span>데모 이미지 준비 중</span></div>';
+          '<div class="window-body">' + shot + '</div>' +
+        '</div>' +
+        (item.caption ? '<p class="catalog-caption">' + esc(item.caption) + '</p>' : '') +
+      '</div>';
+    } else {
+      media = '<div class="card-media card-media--none"></div>';
+    }
 
     var features = (item.features || []).map(function (f) {
-      return '<li>' + CHECK_SVG + esc(f) + '</li>';
+      return '<li>' + CHECK_SVG + '<span>' + esc(f) + '</span></li>';
     }).join('');
 
-    return '' +
-      '<article class="catalog-card reveal" data-id="' + idSafe + '" data-category="' + esc(item.category) + '">' +
-        media +
-        '<div class="catalog-body">' +
-          '<div class="catalog-index">' +
-            '<span class="num">' + pad2(idx + 1) + ' / ' + pad2(total) + '</span>' +
-            '<span class="pill pill--sample">' + badge + '</span>' +
-            soonPill +
-            '<span class="catalog-cat">' + esc(item.category) + '</span>' +
-          '</div>' +
-          '<h3>' + title + '</h3>' +
-          '<p class="catalog-sub">' + esc(item.subtitle) + '</p>' +
-          '<p class="catalog-summary" id="summary-' + idSafe + '">' + esc(item.summary) + '</p>' +
-          '<ul class="catalog-features" id="features-' + idSafe + '">' + features + '</ul>' +
-          '<button type="button" class="catalog-more" data-more aria-expanded="false" aria-controls="features-' + idSafe + '">' +
-            '<span class="catalog-more-text">자세히 보기</span> <span aria-hidden="true">▾</span>' +
-          '</button>' +
-          '<p class="catalog-meta">' + esc(item.meta) + '</p>' +
-          '<dl class="catalog-specs">' +
-            '<div><dt>시작가</dt><dd>' + esc(item.priceFrom) + '</dd></div>' +
-            '<div><dt>기간</dt><dd>' + esc(item.duration) + '</dd></div>' +
-            '<div><dt>수정</dt><dd>' + esc(item.revisions) + '</dd></div>' +
-          '</dl>' +
-          '<div class="catalog-actions">' +
-            videoBtn +
-            escrow +
-            '<a class="catalog-link" href="#calculator">비슷한 업무 견적 →</a>' +
-          '</div>' +
+    var notes = '';
+    if (item.benefit) notes += '<p class="card-note card-note--benefit">' + esc(item.benefit) + '</p>';
+    if (item.priceNote) notes += '<p class="card-note card-note--price">' + esc(item.priceNote) + '</p>';
+
+    return '<article class="catalog-card reveal in" data-id="' + idSafe + '" data-status="' + esc(item.status) + '" data-no="' + esc(item.no) + '" aria-labelledby="card-title-' + idSafe + '">' +
+      media +
+      '<div class="catalog-body">' +
+        '<div class="card-top">' +
+          '<span class="card-no">' + esc(item.no) + '호</span>' +
+          statusPill(item) +
+          '<span class="card-kind">' + esc(item.kind || '') + '</span>' +
         '</div>' +
-      '</article>';
+        '<h3 id="card-title-' + idSafe + '">' + title + '</h3>' +
+        '<p class="card-sub">' + esc(item.subtitle) + '</p>' +
+        '<div class="card-outcome">' + TREND_SVG + '<div><span class="card-label">이렇게 바뀝니다</span><p>' + esc(item.outcome) + '</p></div></div>' +
+        '<p class="card-audience"><span class="card-label">이런 분께</span> ' + esc(item.audience) + '</p>' +
+        '<ul class="card-features">' + features + '</ul>' +
+        tierChipsHtml(item) +
+        notes +
+        '<p class="card-guide"><strong>동봉 가이드</strong> · ' + esc(item.guide || '') + '</p>' +
+        '<div class="card-actions">' + actionsHtml(item) + '</div>' +
+        '<p class="card-foot">' + esc(item.meta || '') + '</p>' +
+      '</div>' +
+    '</article>';
   }
 
-  // v0.4.3: LIVE DEMOS 작동 영상 스트립 — demoVideoUrl 이 있는 카드만 자동 노출
+  function compareRowHtml(item) {
+    var title = esc(item.title);
+    var cta;
+    if (item.status === 'live' && item.kmongUrl) {
+      cta = statusPill(item) + '<a class="compare-link" href="' + esc(item.kmongUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + title + ' — 크몽 안전결제 바로가기 (새 탭)">크몽 안전결제 ↗</a>';
+    } else {
+      cta = statusPill(item) + '<a class="compare-link compare-link--ready" href="' + esc(inquiryHref(item)) + '" aria-label="' + title + ' — 사전 문의 신청">사전 문의 →</a>';
+    }
+    return '<tr class="compare-row" data-id="' + esc(item.id) + '" data-status="' + esc(item.status) + '">' +
+      '<td data-label="호수"><div class="td-inner"><span class="compare-no">' + esc(item.no) + '호</span><span class="compare-kind">' + esc(item.kind || '') + '</span></div></td>' +
+      '<td data-label="상품"><div class="td-inner"><strong class="compare-prod-title">' + title + '</strong><span class="compare-prod-sub">' + esc(item.subtitle) + '</span></div></td>' +
+      '<td data-label="무엇이 바뀌나"><div class="td-inner">' + esc(item.outcome) + '</div></td>' +
+      '<td data-label="이런 분께"><div class="td-inner">' + esc(item.audience) + '</div></td>' +
+      '<td data-label="시작가"><div class="td-inner"><span class="compare-price">' + esc(item.priceFrom) + '</span><span class="compare-tiercount">3단 가격</span></div></td>' +
+      '<td data-label="상태 · 구매"><div class="td-inner compare-status">' + cta + '</div></td>' +
+    '</tr>';
+  }
+
+  function renderCompare() {
+    if (!compareRows) return;
+    compareRows.innerHTML = ITEMS.map(compareRowHtml).join('');
+  }
+
+  // v0.4.3: LIVE DEMOS 작동 영상 스트립 — demoVideoUrl 이 있는 상품만 자동 노출 (v1.0.0: 3·4·5호 공개 영상만)
   function renderVideoShowcase() {
     var wrap = document.getElementById('video-showcase');
     var vgrid = document.getElementById('video-grid');
@@ -140,29 +172,13 @@
 
   function renderCatalog() {
     if (!grid) return;
-    var html = ITEMS.map(function (item, i) { return catalogCardHtml(item, i, ITEMS.length); }).join('');
-    html += '<article class="catalog-empty" id="catalog-empty" hidden></article>';
-    grid.innerHTML = html;
-
-    // Tab counts (data-count in the static filter buttons)
+    grid.innerHTML = ITEMS.map(function (item, i) { return catalogCardHtml(item, i, ITEMS.length); }).join('');
     filterTabs.forEach(function (tab) {
       var key = tab.getAttribute('data-filter');
-      var count = key === 'all' ? ITEMS.length : ITEMS.filter(function (it) { return it.category === key; }).length;
+      var count = key === 'all' ? ITEMS.length : ITEMS.filter(function (it) { return it.status === key; }).length;
       var slot = tab.querySelector('.tab-count');
       if (slot) slot.textContent = count;
     });
-  }
-
-  function renderEmpty(key) {
-    var empty = document.getElementById('catalog-empty');
-    if (!empty) return;
-    var cfg = EMPTY_STATES[key] || DEFAULT_EMPTY;
-    empty.innerHTML = '' +
-      '<span class="catalog-empty-icon">' + cfg.icon + '</span>' +
-      '<p class="catalog-empty-kicker">' + esc(key) + ' · 공개 데모 0개</p>' +
-      '<h3>' + esc(cfg.title) + '</h3>' +
-      '<p>' + esc(cfg.text) + '</p>' +
-      '<a class="btn btn-dark btn-sm" href="' + esc(cfg.href) + '">' + esc(cfg.cta) + ' →</a>';
   }
 
   function applyFilter(key) {
@@ -176,29 +192,17 @@
     var cards = $all('.catalog-card', grid);
     var shown = 0;
     cards.forEach(function (card) {
-      var match = key === 'all' || card.getAttribute('data-category') === key;
+      var match = key === 'all' || card.getAttribute('data-status') === key;
       card.hidden = !match;
-      if (match) {
-        shown++;
-        card.classList.add('in'); // never leave a filtered card at opacity 0
-      }
+      if (match) { shown++; card.classList.add('in'); }
     });
-    var empty = document.getElementById('catalog-empty');
-    if (empty) {
-      if (shown === 0) {
-        renderEmpty(key);
-        empty.hidden = false;
-        empty.classList.add('in');
-      } else {
-        empty.hidden = true;
-      }
-    }
     if (catalogCount) {
-      catalogCount.textContent = (key === 'all' ? '전체' : key) + ' · 데모 ' + shown + '개' + (shown === 0 ? ' (맞춤 상담 가능)' : '');
+      var label = key === 'all' ? '전체' : (key === 'live' ? '판매중' : '출시 준비 완료');
+      catalogCount.textContent = label + ' · ' + shown + '개';
     }
   }
 
-  // v0.5.0: 영상 스트립은 카탈로그 그리드가 없는 페이지(index.html)에서도 렌더링
+  renderCompare();
   renderVideoShowcase();
   if (grid) {
     renderCatalog();
@@ -206,19 +210,6 @@
       tab.addEventListener('click', function () { applyFilter(tab.getAttribute('data-filter')); });
     });
     applyFilter('all');
-
-    // Mobile "자세히 보기" expand / collapse on catalog cards
-    grid.addEventListener('click', function (e) {
-      var btn = e.target.closest('[data-more]');
-      if (!btn) return;
-      var card = btn.closest('.catalog-card');
-      if (!card) return;
-      var open = !card.classList.contains('is-open');
-      card.classList.toggle('is-open', open);
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      var label = btn.querySelector('.catalog-more-text');
-      if (label) label.textContent = open ? '접기' : '자세히 보기';
-    });
   }
 
   /* ======================================================================
