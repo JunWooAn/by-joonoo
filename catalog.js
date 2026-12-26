@@ -1,43 +1,57 @@
 /* ==========================================================================
-   BY joonoo — 정예 3~10호 라인업 카탈로그 (v1.0.0)
+   BY joonoo — JN 정예 8종 카탈로그 (v2.0.0 · 단일 데이터 소스)
    --------------------------------------------------------------------------
-   이 파일 하나만 고치면 홈(index.html)·솔루션(solutions.html)의
-     · 혜택 비교표 (#compare-rows)
-     · 상품 카드 그리드 (#catalog-grid)
-     · 작동 영상 스트립 (#video-grid)
-   가 모두 자동으로 다시 그려집니다.
+   이 파일 하나만 고치면 홈(index.html) · 제품·가격(solutions.html) ·
+   제품 상세(product.html?id=...) · 사용법·FAQ(guide.html)가
+   모두 자동으로 다시 그려집니다.
 
    필드
-   - no            : 호수 ('3' ~ '10')
-   - id            : 고유값 (영문 소문자·숫자·하이픈)
-   - status        : 'live'  = 판매중 (kmongUrl 필수) / 'ready' = 출시 준비 완료 (미등록 · 사전 문의)
-   - kind          : 한 줄 분류 (예: '대시보드 · 엑셀 템플릿')
-   - title         : 상품 이름
-   - subtitle      : 한 줄 부제
+   - id            : URL 값 ('sheet' | 'order' | 'desk' | 'radar' | 'bot' | 'showroom' | 'care' | 'suite')
+   - name          : 공식 브랜드명 (JN ...)
+   - tagline       : 한 줄 카피 (홈 미니 카드·상세 히어로)
+   - kind          : 한 줄 분류 (예: '정산·장부')
+   - category      : 필터 키 ('ledger' | 'inquiry' | 'web' | 'care' | 'suite')
+   - type          : 제품 유형 (예: '엑셀 템플릿')
+   - status        : 'live' 판매중 (kmongUrl 필수) / 'review' 크몽 심사 중 / 'ready' 출시 준비 완료
+   - kmongNo       : 크몽 서비스 번호 (문자열)
+   - kmongUrl      : 판매중 제품의 크몽 안전결제 URL (live 일 때만)
+   - subtitle      : 1~2문장 설명
    - audience      : 이런 분께
-   - outcome       : 이렇게 바뀝니다 (반복 업무 → 결과)
-   - features[]    : 핵심 포인트 (3~4개)
+   - outcome       : 이렇게 바뀝니다
+   - features[]    : 핵심 혜택 (3~4개)
    - guide         : 동봉 가이드 표기
    - tiers[]       : 3단 가격 { label, price, meta }
-   - priceFrom     : 시작가 표기 (비교표·카드용)
+   - priceFrom     : 시작가 표기 (카드·비교표)
    - priceNote     : 가격 각주 (선택)
    - benefit       : 한정 혜택 (선택)
-   - kmongUrl      : 판매중 상품의 크몽 안전결제 URL (status 'live' 일 때만)
-   - inquiryTask   : 출시 준비 상품의 사전 문의 시 무료 진단 Q1 선택값
-   - inquiryNote   : 출시 준비 상품의 사전 문의 메모
-   - image / imageWidth / imageHeight / imageAlt / windowUrl / caption
-   - demoBadge     : 이미지 라벨 (기본 '가상 샘플 데이터')
-   - demoVideoUrl / demoVideoLabel / demoVideoDur / demoVideoOrder (공개된 영상만)
+   - steps[]       : 3단계 사용법 { t, d }
+   - image / imageWidth / imageHeight / imageAlt / windowUrl / caption / demoBadge
+   - demoVideoUrl / demoVideoLabel / demoVideoDur   (공개된 작동 영상만)
+   - inquiryTask   : 사전 문의 시 무료 진단 Q1 선택값
+   - inquiryNote   : 사전 문의 시 무료 진단 Q4 메모
    ========================================================================== */
 
-window.BYJOONOO_CATALOG = [
+window.JN_CATEGORIES = [
+  { key: 'all', label: '전체' },
+  { key: 'ledger', label: '정산·장부' },
+  { key: 'inquiry', label: '문의·응대' },
+  { key: 'web', label: '웹·랜딩' },
+  { key: 'care', label: '구독·관리' },
+  { key: 'suite', label: '패키지' }
+];
+
+window.JN_CATALOG = [
   {
-    no: '3',
-    id: 'seller-margin-dashboard',
+    id: 'sheet',
+    name: 'JN 장부',
+    tagline: '매출은 보이는데 남는 돈이 헷갈릴 때, 입력만 하면 순수익이 바로 나오는 셀러 장부',
+    kind: '정산·장부',
+    category: 'ledger',
+    type: '엑셀 템플릿',
     status: 'live',
-    kind: '대시보드 · 엑셀 템플릿',
-    title: '2027 스마트스토어·쿠팡 셀러 정산 마진 대시보드',
-    subtitle: '주문내역을 붙여 넣으면 수수료·배송비·매입원가·실마진·월별 손익까지 한 파일에서 자동 계산',
+    kmongNo: '960666',
+    kmongUrl: 'https://kmong.com/gig/960666',
+    subtitle: '주문내역을 붙여 넣으면 수수료·배송비·매입원가·실마진·월별 손익까지 한 파일에서 자동 계산하는 2027 스마트스토어·쿠팡 셀러 장부',
     audience: '스마트스토어·쿠팡 1인 셀러 · 엑셀로 정산과 마진을 직접 관리하고 싶은 분',
     outcome: '주문·비용 입력 → 실마진·월별 손익·상품별 순이익 차트가 자동으로 채워집니다',
     features: [
@@ -55,27 +69,35 @@ window.BYJOONOO_CATALOG = [
     priceFrom: '35,000원~',
     priceNote: '런칭 기간 한정가 · 2027-01-05부터 정가 39,000 / 69,000 / 99,000원',
     benefit: '첫 3명 한정 — 1:1 세팅 체크리스트 PDF 2쪽 + 질문 1회 답변',
-    kmongUrl: 'https://kmong.com/gig/960666',
+    steps: [
+      { t: '파일 받기', d: '결제 직후 엑셀 파일과 사용가이드 PDF 6쪽·그림 미리보기 9장을 내려받고, 시작하기 시트로 전체 흐름을 확인합니다.' },
+      { t: '설정·상품마스터 입력', d: '설정 시트에서 셀러명·과세유형·스마트스토어 Npay 등급과 판매처별 수수료율을 확인하고, 상품마스터에 내 상품(매입원가·판매가·포장비·배송원가)을 적습니다.' },
+      { t: '주문정산 입력 → 대시보드 확인', d: '주문정산 시트의 노란 칸에 주문일·판매처(요율)·상품코드만 적으면 수수료·정산금액·실마진이 자동 계산되고, 대시보드에서 차트로 한눈에 봅니다.' }
+    ],
     image: 'assets/demo-dashboard.png',
     imageWidth: 1754,
     imageHeight: 1241,
-    imageAlt: '연간 상품매출·순이익 핵심 지표와 월별 매출·누적 순이익, 비용 구조, 상품별 순이익 상위 8개, 채널별 매출과 기여이익 차트가 담긴 엑셀 대시보드 미리보기 (가상 샘플 데이터)',
-    windowUrl: 'demo · 셀러 손익·마진 대시보드',
-    caption: '대시보드 미리보기 — 모든 수치는 가상 샘플 데이터입니다',
+    imageAlt: '연간 상품매출·순이익 핵심 지표와 월별 매출·누적 순이익, 비용 구조, 상품별 순이익 상위 8개, 채널별 매출과 기여이익 차트가 담긴 엑셀 장부 미리보기 (가상 샘플 데이터)',
+    windowUrl: 'demo · JN 장부 · 셀러 손익·마진 대시보드',
+    caption: '장부 대시보드 미리보기 — 모든 수치는 가상 샘플 데이터입니다',
     demoBadge: '가상 샘플 데이터',
     demoVideoUrl: 'https://www.youtube.com/shorts/FsaR_M-6Hfw',
-    demoVideoLabel: '셀러 대시보드 26초 데모',
+    demoVideoLabel: 'JN 장부 26초 데모',
     demoVideoDur: '26초',
-    demoVideoOrder: 1,
-    meta: '엑셀 대시보드 미리보기 · 가상 샘플 데이터 · 2026.12'
+    inquiryTask: '손익·마진 대시보드',
+    inquiryNote: '문의: JN 장부 (셀러 정산·마진 엑셀 템플릿)'
   },
   {
-    no: '4',
-    id: 'settlement-automation',
+    id: 'order',
+    name: 'JN 오토주문',
+    tagline: '여기저기 흩어진 주문과 정산 내역, 매일 손으로 옮겨 적지 않아도 알아서 모아 줍니다',
+    kind: '정산·장부',
+    category: 'ledger',
+    type: '주문·정산 자동화 세팅',
     status: 'live',
-    kind: '정산·엑셀 자동화 세팅',
-    title: '스마트스토어·쿠팡 정산 자동화 세팅',
-    subtitle: '주문·정산 파일을 구글시트로 자동 적재하고, 문의 분류·답장 초안까지 한 흐름으로 정리',
+    kmongNo: '974197',
+    kmongUrl: 'https://kmong.com/gig/974197',
+    subtitle: '주문·정산 파일을 구글시트로 자동 적재하고, 문의 분류·답장 초안까지 한 흐름으로 정리하는 세팅',
     audience: '매주 정산 파일을 손으로 옮기는 1인·소규모 셀러와 운영 담당자',
     outcome: '정산·주문 취합과 문의 정리가 1시간 → 5분 수준 (파일 양식·문의량에 따라 달라질 수 있음)',
     features: [
@@ -91,26 +113,35 @@ window.BYJOONOO_CATALOG = [
       { label: 'PREMIUM', price: '390,000원', meta: '10일 · 수정 3회' }
     ],
     priceFrom: '149,000원~',
-    kmongUrl: 'https://kmong.com/gig/974197',
+    priceNote: 'STANDARD 149,000원부터 · 외부 도구 구독료(Make·AI API 등)는 고객 계정 기준 별도 안내',
+    steps: [
+      { t: '사전 체크·설문 답하기', d: '사전 체크 3문항(연동할 채널·자료 받는 방법 등)과 사전 설문 5문항(채널 수, 보고 싶은 칸, 빼고 싶은 단어, 초안 말투)에 답합니다.' },
+      { t: '안내 링크에서 ‘허용’ 누르기', d: '내 구글 계정과 자동화 도구(Make 또는 n8n)를 내 계정으로 연결합니다. 비밀번호는 보내지 않습니다.' },
+      { t: '‘검토대기’ 확인하고 답장 초안 복사', d: '구글시트의 ‘검토대기’ 줄을 확인하고 ‘답장 초안’을 복사해 보낸 뒤 상태를 ‘검토완료’로 바꿉니다. 보내는 버튼은 직접 누릅니다 — 자동 발송은 없습니다.' }
+    ],
     image: 'assets/demo-settlement.png',
     imageWidth: 1800,
     imageHeight: 1060,
     imageAlt: '스마트스토어·쿠팡 정산 관련 문의 3건이 자동 처리 흐름을 거쳐 구글시트 검토대기에 3행 적재된 데모 화면 (가상 샘플 데이터)',
-    windowUrl: 'demo · 스마트스토어·쿠팡 정산 자동화 세팅',
+    windowUrl: 'demo · JN 오토주문 · 정산 자동화 세팅',
     caption: '입력 3건 → 자동 처리 흐름 → 구글시트 결과 3행 (가상 샘플 데이터)',
     demoBadge: '가상 샘플 데이터',
     demoVideoUrl: 'https://www.youtube.com/shorts/Z5Z95vzyV8w',
-    demoVideoLabel: '정산 자동화 25초 데모',
+    demoVideoLabel: 'JN 오토주문 25초 데모',
     demoVideoDur: '25초',
-    demoVideoOrder: 2,
-    meta: '로컬 시뮬레이션 · 가상 샘플 데이터 · 2026.12'
+    inquiryTask: '정산·마진 정리',
+    inquiryNote: '문의: JN 오토주문 (주문·정산 자동화 세팅)'
   },
   {
-    no: '5',
-    id: 'inquiry-ai-draft',
+    id: 'desk',
+    name: 'JN 오토문의',
+    tagline: '밀린 고객 문의, 내용 정리부터 답장 초안까지 먼저 챙겨 두는 응대 비서',
+    kind: '문의·응대',
+    category: 'inquiry',
+    type: '문의·답장 초안 자동화 세팅',
     status: 'live',
-    kind: '문의·AI 자동화 세팅',
-    title: '폼·메일 고객 문의 자동 분류·응대 시스템',
+    kmongNo: '974276',
+    kmongUrl: 'https://kmong.com/gig/974276',
     subtitle: '폼·메일 문의를 4개 유형으로 분류하고, 한 줄 요약과 AI 답장 초안을 구글시트 ‘검토대기’에 정리',
     audience: '학원·필라테스·청소·수리 견적·1인 사업자 — 문의를 하나씩 읽고 답장 쓰느라 시간이 드는 분',
     outcome: '문의 정리 1시간 → 5분 수준 · 답장은 초안까지만, 보내는 버튼은 직접',
@@ -127,27 +158,36 @@ window.BYJOONOO_CATALOG = [
       { label: 'PREMIUM', price: '249,000원', meta: '6일 · 수정 3회' }
     ],
     priceFrom: '119,000원~',
-    kmongUrl: 'https://kmong.com/gig/974276',
+    priceNote: 'STANDARD 119,000원부터 · 외부 도구 구독료(Make·AI API 등)는 고객 계정 기준 별도 안내',
+    steps: [
+      { t: '사전 체크·설문 답하기', d: '사전 체크 3문항(문의가 들어오는 곳 등)과 사전 설문 5문항(폼·메일 주소, 자주 오는 유형, 긴급 단어, 초안 말투)에 답합니다.' },
+      { t: '안내 링크에서 ‘허용’ 누르기', d: '내 구글 계정과 자동화 도구(Make 또는 n8n)를 내 계정으로 연결합니다. 비밀번호는 보내지 않습니다.' },
+      { t: '‘문의·초안 검토’ 탭에서 초안 확인 → 보내기', d: '‘검토대기’ 줄의 답장 초안에서 이름·일정·가격이 맞는지 확인하고 복사해 보낸 뒤 ‘검토완료’로 바꿉니다. 자동 발송은 없습니다.' }
+    ],
     image: 'assets/demo-inquiry.png',
     imageWidth: 1800,
     imageHeight: 1060,
     imageAlt: '구글폼과 메일 문의 3건을 4개 유형으로 분류하고 우선순위 태그와 한 줄 요약, 답장 초안을 구글시트 검토대기에 3행 적재한 데모 화면 (가상 샘플 데이터)',
-    windowUrl: 'demo · 폼·메일 문의 자동 정리 + AI 답장 초안',
+    windowUrl: 'demo · JN 오토문의 · 문의 자동 정리 + 답장 초안',
     caption: '입력 3건 → 자동 처리 흐름 → 구글시트 결과 3행 (가상 샘플 데이터)',
     demoBadge: '가상 샘플 데이터',
     demoVideoUrl: 'https://www.youtube.com/shorts/XzUAn5765xg',
-    demoVideoLabel: '문의·AI 답장 25초 데모',
+    demoVideoLabel: 'JN 오토문의 25초 데모',
     demoVideoDur: '25초',
-    demoVideoOrder: 3,
-    meta: '로컬 시뮬레이션 · 가상 샘플 데이터 · 2026.12'
+    inquiryTask: '문의·메일 정리',
+    inquiryNote: '문의: JN 오토문의 (고객 문의 자동 분류·답장 초안 세팅)'
   },
   {
-    no: '6',
-    id: 'seller-erp-alert',
-    status: 'ready',
-    kind: '웹앱 · 정산 적자 경고등',
-    title: '초간편 셀러 정산·적자 경고등 ERP 웹앱',
-    subtitle: '정산 CSV를 끌어다 놓으면 팔수록 적자인 상품·정산 누락·이번 달 실순이익을 3개의 경고등으로 보여 줍니다',
+    id: 'radar',
+    name: 'JN 마진레이더',
+    tagline: '팔수록 손해 보는 상품이 생기기 전에 먼저 신호를 보내 주는 마진 신호등',
+    kind: '정산·장부',
+    category: 'ledger',
+    type: '웹앱 · 적자 경고등',
+    status: 'review',
+    kmongNo: '998326',
+    kmongUrl: null,
+    subtitle: '정산 CSV를 끌어다 놓으면 팔수록 적자인 상품·정산 누락·이번 달 실순이익을 3개의 경고등으로 보여 주는 셀러 마진 웹앱',
     audience: '주문 100건 이상 셀러 · 엑셀 수식보다 “올리면 결과”를 원하는 분',
     outcome: '정산 CSV 2개를 올려 3분 안에 적자 상품·정산 누락·실순이익 확인',
     features: [
@@ -163,24 +203,32 @@ window.BYJOONOO_CATALOG = [
       { label: 'PREMIUM', price: '299,000원', meta: '6일 · 수정 3회' }
     ],
     priceFrom: '99,000원~',
-    inquiryTask: '정산·마진 정리',
-    inquiryNote: '사전 문의: 6호 초간편 셀러 정산·적자 경고등 ERP 웹앱 (출시 준비 완료)',
+    steps: [
+      { t: '정산 CSV 올리기', d: '스마트스토어·쿠팡 정산 CSV를 끌어다 놓거나, 예시 데이터로 바로 체험합니다. 인코딩·구분자·열 이름은 알아서 인식합니다.' },
+      { t: '3개 경고등 확인', d: '팔수록 적자인 상품·정산 누락·이번 달 실순이익을 한 화면에서 확인하고, 「얼마에 팔면 남나」 시뮬레이터를 봅니다.' },
+      { t: '원가·판매가 고치고 내보내기', d: '표에서 원가·포장비·배송비를 고치면 실시간 재계산되고, 결과 CSV·PDF 리포트로 저장합니다.' }
+    ],
     image: 'assets/demo-erp6.png',
     imageWidth: 1600,
     imageHeight: 689,
-    imageAlt: '이번 달 먼저 볼 3개 — 적자 상품과 목표 마진 도달 판매가, 필요한 원가 절감, 손익분기 수량을 보여 주는 ERP 웹앱 화면 (가상 샘플 데이터)',
-    windowUrl: 'demo · 셀러 정산·적자 경고등 ERP 웹앱',
+    imageAlt: '이번 달 먼저 볼 3개 — 적자 상품과 목표 마진 도달 판매가, 필요한 원가 절감, 손익분기 수량을 보여 주는 마진레이더 웹앱 화면 (가상 샘플 데이터)',
+    windowUrl: 'demo · JN 마진레이더 · 적자 경고등 웹앱',
     caption: '「이번 달 먼저 볼 3개」 + 「얼마에 팔면 남나」 시뮬레이터 (가상 샘플 데이터)',
     demoBadge: '가상 샘플 데이터',
-    meta: '정적 웹앱 · 가상 샘플 데이터 · 2026.12'
+    inquiryTask: '정산·마진 정리',
+    inquiryNote: '사전 문의: JN 마진레이더 (크몽 심사 중 · 서비스 번호 998326)'
   },
   {
-    no: '7',
-    id: 'hybrid-minibot',
+    id: 'bot',
+    name: 'JN 미니봇',
+    tagline: '배송, 교환, 영업시간 질문은 카톡과 웹에서 24시간 먼저 답해 줍니다',
+    kind: '문의·응대',
+    category: 'inquiry',
+    type: '카톡·웹 AI 미니봇',
     status: 'ready',
-    kind: '카톡·웹 AI 미니봇',
-    title: '카톡·웹 AI 미니봇 (버튼 FAQ + AI 답장 초안)',
-    subtitle: '자주 묻는 질문은 버튼으로 1초에 답하고, 복잡한 문의만 AI 초안·구글시트 「검토대기」로 접수',
+    kmongNo: null,
+    kmongUrl: null,
+    subtitle: '자주 묻는 질문은 버튼으로 1초에 답하고, 복잡한 문의만 AI 초안·구글시트 ‘검토대기’로 접수',
     audience: '하루 문의 10~100건 — 학원·미용실·펜션·카페·소규모 셀러',
     outcome: '자주 묻는 질문은 버튼(무료)으로 즉답 · 복잡한 문의만 AI 초안 + 시트 접수',
     features: [
@@ -196,23 +244,31 @@ window.BYJOONOO_CATALOG = [
       { label: 'PREMIUM', price: '599,000원', meta: '6일 · 수정 3회' }
     ],
     priceFrom: '149,000원~',
-    inquiryTask: '문의·메일 정리',
-    inquiryNote: '사전 문의: 7호 카톡·웹 AI 미니봇 (출시 준비 완료)',
+    steps: [
+      { t: '사전 체크·FAQ 확인', d: '사전 체크 3문항과 버튼 FAQ 15개 문구를 확인합니다. 자주 묻는 질문은 버튼으로 1초에 답합니다.' },
+      { t: '카카오 채널·시트 연결', d: '안내 링크에서 내 계정으로 ‘허용’을 누르면 채팅이 구글시트 「검토대기」로 연결됩니다. 비밀번호는 보내지 않습니다.' },
+      { t: '초안 확인하고 보내기', d: '복잡한 문의만 AI 답장 초안을 복사해 보내고, 환불·취소·클레임 같은 민감 문의는 즉시 상담원에게 연결됩니다.' }
+    ],
     image: 'assets/demo-minibot7.png',
     imageWidth: 1600,
     imageHeight: 1071,
     imageAlt: '왼쪽 손님 카카오톡 채팅과 오른쪽 사장님 통합 허브 시트(카톡봇문의)로 이뤄진 하이브리드 AI 미니봇 시뮬레이터 화면 (가상 매장 샘플 데이터)',
-    windowUrl: 'demo · 하이브리드 AI 미니봇 (손님 채팅 + 사장님 시트)',
+    windowUrl: 'demo · JN 미니봇 (손님 채팅 + 사장님 시트)',
     caption: '왼쪽 손님 채팅 · 오른쪽 사장님 통합 허브 시트 (가상 매장 샘플 데이터)',
     demoBadge: '가상 샘플 데이터',
-    meta: '0원 MVP 시뮬레이터 · 가상 샘플 데이터 · 2026.12'
+    inquiryTask: '문의·메일 정리',
+    inquiryNote: '사전 문의: JN 미니봇 (출시 준비 완료)'
   },
   {
-    no: '8',
-    id: 'one-page-landing',
+    id: 'showroom',
+    name: 'JN 쇼룸',
+    tagline: '복잡한 홈페이지 없이 한 페이지에 소개와 문의, 예약까지 깔끔하게 담았습니다',
+    kind: '웹·랜딩',
+    category: 'web',
+    type: '원페이지 문의·예약 랜딩',
     status: 'ready',
-    kind: '원페이지 문의·예약 랜딩',
-    title: '원페이지 문의·예약 랜딩 + 시트 자동 저장',
+    kmongNo: null,
+    kmongUrl: null,
     subtitle: '모바일 최적화 원페이지 랜딩을 무료 HTTPS 주소로 열어 드리고, 문의·예약은 구글시트에 자동 저장',
     audience: '동네 학원·1인 매장·강사·컨설턴트 — 홈페이지가 없거나 월 빌더 요금이 부담스러운 분',
     outcome: '월 호스팅비 0원 · 문의·예약 폼 제출 → 구글시트 한 줄 + 이메일 알림',
@@ -229,25 +285,33 @@ window.BYJOONOO_CATALOG = [
       { label: 'PREMIUM', price: '690,000원', meta: '7일 · 수정 4회' }
     ],
     priceFrom: '190,000원~',
-    inquiryTask: '웹 랜딩·전용 폼',
-    inquiryNote: '사전 문의: 8호 원페이지 문의·예약 랜딩 (출시 준비 완료)',
+    steps: [
+      { t: '내용·사진 정리해 전달', d: '소개·서비스·가격·영업시간·연락처와 사진을 전달해 주시면 원페이지 구성안을 잡습니다.' },
+      { t: '시안 확인·수정', d: '모바일·PC 화면을 확인하고 정해진 수정 횟수 안에서 문구와 구성을 다듬습니다.' },
+      { t: '무료 주소 오픈', d: '무료 HTTPS 주소로 열고, 문의·예약 폼 제출이 구글시트 한 줄과 이메일 알림으로 쌓이는지 함께 확인합니다.' }
+    ],
     image: 'assets/demo-landing8.png',
     imageWidth: 1600,
     imageHeight: 1000,
     imageAlt: '가상 매장 소담당으로 만든 원페이지 랜딩 템플릿 화면 — 히어로와 메뉴·문의 버튼 (가상 샘플 데이터)',
-    windowUrl: 'demo · 소담당 (가상 매장) 원페이지 랜딩',
+    windowUrl: 'demo · JN 쇼룸 (가상 매장) 원페이지 랜딩',
     caption: '가상 매장 「소담당」으로 만든 예시 템플릿 (가상 샘플 데이터)',
     demoBadge: '가상 샘플 데이터',
-    meta: '예시 템플릿 · 가상 샘플 데이터 · 2026.12'
+    inquiryTask: '웹 랜딩·전용 폼',
+    inquiryNote: '사전 문의: JN 쇼룸 (원페이지 문의·예약 랜딩)'
   },
   {
-    no: '9',
-    id: 'monthly-care',
+    id: 'care',
+    name: 'JN 케어',
+    tagline: '만들어 둔 자동화 도구가 늘 제대로 돌아가도록 매달 대신 살펴 드립니다',
+    kind: '구독·관리',
+    category: 'care',
+    type: '월간 점검·유지보수 구독',
     status: 'ready',
-    kind: '월간 구독 · 점검·유지보수',
-    title: '월간 점검·유지보수 구독 (약정 0)',
+    kmongNo: null,
+    kmongUrl: null,
     subtitle: '만들어 둔 시트·자동화·봇·랜딩을 매달 10항목으로 미리 점검하고, 소소한 변경까지 반영하는 1개월 이용권',
-    audience: '3~8호 납품 고객 · 만들어 둔 자동화를 관리할 사람이 없는 1인 사장님·셀러',
+    audience: 'JN 제품을 쓰는 1인 사장님·셀러 — 만들어 둔 자동화를 관리할 사람이 없는 분',
     outcome: '오류 선제 점검 + 월 1회 D-3 리포트 · 수수료율·메뉴·FAQ 소소한 변경 포함',
     features: [
       '초보자 3단계 가이드 PDF 15쪽',
@@ -259,28 +323,36 @@ window.BYJOONOO_CATALOG = [
     tiers: [
       { label: 'LIGHT', price: '월 59,000원', meta: '단건 1개 관리 · 1개월' },
       { label: 'STANDARD', price: '월 99,000원', meta: '2~3개 묶음 · 1개월' },
-      { label: 'PRO', price: '월 169,000원', meta: '10호 올인원 · 1개월' }
+      { label: 'PRO', price: '월 169,000원', meta: '올인원 허브 · 1개월' }
     ],
     priceFrom: '월 59,000원~',
     priceNote: '1개월(30일) 이용권 · 약정 없음 · 다음 달에 다시 구매하지 않으면 그대로 종료',
-    inquiryTask: '기타',
-    inquiryNote: '사전 문의: 9호 월간 점검·유지보수 구독 (출시 준비 완료)',
+    steps: [
+      { t: '점검 대상 정리', d: '관리할 시트·자동화·봇·랜딩과 자주 바꾸는 값을 알려 주시면 점검 범위를 정합니다.' },
+      { t: '월간 점검 10항목 진행', d: '접속·가동, 폼·문의, 시트 수식, 트리거 등 표준 체크리스트 10항목으로 미리 점검합니다.' },
+      { t: 'D-3 리포트 확인', d: '이용 기간 종료 3일 전에 점검 결과와 다음 달 제안 1개를 받아보고, 소소한 수정은 메시지로 요청합니다.' }
+    ],
     image: 'assets/demo-care9.png',
     imageWidth: 1600,
     imageHeight: 1000,
     imageAlt: '왼쪽 점검 입력란과 오른쪽 D-3 월간 점검 리포트로 이뤄진 유지보수 리포트 템플릿 화면 (가상 샘플 데이터)',
-    windowUrl: 'demo · D-3 월간 점검 리포트 템플릿',
+    windowUrl: 'demo · JN 케어 · D-3 월간 점검 리포트 템플릿',
     caption: '월간 점검 리포트 템플릿 (가상 매장 「○○미용실」 샘플 데이터)',
     demoBadge: '가상 샘플 데이터',
-    meta: '운영 워크북 3종 + D-3 리포트 템플릿 · 2026.12'
+    inquiryTask: '기타',
+    inquiryNote: '사전 문의: JN 케어 (월간 점검·유지보수 구독)'
   },
   {
-    no: '10',
-    id: 'all-in-one-hub',
+    id: 'suite',
+    name: 'JN 스위트',
+    tagline: '주문, 문의, 정산, 예약까지 흩어진 업무 도구를 한 화면에서 묶어 씁니다',
+    kind: '패키지',
+    category: 'suite',
+    type: '올인원 통합 허브',
     status: 'ready',
-    kind: '플래그십 · 통합 허브',
-    title: '올인원 플래그십 통합 허브',
-    subtitle: '랜딩·문의·카톡 봇·정산 자동화·적자 경고등·월간 점검을 하나로 묶은 3~9호 통합 패키지',
+    kmongNo: null,
+    kmongUrl: null,
+    subtitle: '랜딩·문의·카톡 봇·정산 자동화·적자 경고등·월간 점검을 하나로 묶은 JN 통합 패키지',
     audience: '업체 3~4곳에 따로 맡기다 포기한 1인 브랜드·셀러 — 한 번에 끝내고 싶은 대표·사장님',
     outcome: '마스터 시트 4탭 통합 설계 · 단계별 검수 게이트 · 통합 테스트(리허설 15문항) · 우선 케어',
     features: [
@@ -292,20 +364,24 @@ window.BYJOONOO_CATALOG = [
     guide: '초보자 3단계 가이드 PDF 14쪽',
     tiers: [
       { label: 'STARTER', price: '590,000원', meta: '14일 · 랜딩·문의·봇·점검 첫 달' },
-      { label: 'BUSINESS', price: '1,090,000원', meta: '21일 · 정산·자동화·ERP·랜딩' },
-      { label: 'ALL-IN-ONE FLAGSHIP', price: '2,100,000원', meta: '28일 · 3~9호 전체 + 9호 2달' }
+      { label: 'BUSINESS', price: '1,090,000원', meta: '21일 · 정산·자동화·마진레이더·랜딩' },
+      { label: 'ALL-IN-ONE FLAGSHIP', price: '2,100,000원', meta: '28일 · 8종 전체 구성 + 케어 2달' }
     ],
     priceFrom: '590,000원~',
     priceNote: '합산 정가 기준 · 번들 할인 0% (개별 정가 합산을 1만 원 단위로 맞춘 정가)',
-    inquiryTask: '기타',
-    inquiryNote: '사전 문의: 10호 올인원 플래그십 통합 허브 (출시 준비 완료)',
+    steps: [
+      { t: '구성 확정', d: 'JN 제품 중 필요한 구성을 고르고(STARTER·BUSINESS·ALL-IN-ONE FLAGSHIP), 단계별 검수 게이트 일정을 정합니다.' },
+      { t: '단계별 검수', d: '승인 전에는 다음 단계를 시작하지 않습니다. 단계마다 실제로 돌아가는 화면을 확인하고 승인합니다.' },
+      { t: '통합 허브로 운영', d: '4탭 통합 대시보드(주문정산·랜딩문의·카톡봇문의·월간점검)에서 문의·정산·점검 KPI를 한눈에 확인합니다.' }
+    ],
     image: 'assets/demo-hub10.png',
     imageWidth: 1600,
     imageHeight: 1090,
     imageAlt: '문의·정산·점검 KPI와 상품 원가표가 담긴 통합 마스터 허브의 통합 대시보드 화면 (가상 매장 「하루공방」 샘플 데이터)',
-    windowUrl: 'demo · 통합 마스터 허브 · 통합 대시보드',
+    windowUrl: 'demo · JN 스위트 · 통합 마스터 허브',
     caption: '통합 대시보드 (가상 매장 「하루공방」 샘플 데이터 · FLAGSHIP 기준)',
     demoBadge: '가상 샘플 데이터',
-    meta: '4탭 통합 마스터 허브 · 가상 샘플 데이터 · 2026.12'
+    inquiryTask: '기타',
+    inquiryNote: '사전 문의: JN 스위트 (올인원 통합 허브)'
   }
 ];

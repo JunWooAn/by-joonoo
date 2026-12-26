@@ -1,4 +1,4 @@
-/* BY joonoo — local interactions (v1.0.0 · no network, no storage) */
+/* BY joonoo — JN site v2.0.0 local interactions (no network, no storage) */
 (function () {
   'use strict';
 
@@ -10,15 +10,71 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
-  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
-  function fmtNum(n) { return Number(n).toLocaleString('ko-KR'); }
 
+  var SITE = 'https://junwooan.github.io/by-joonoo/';
   var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
+  var ARROW = '<span aria-hidden="true">→</span>';
+  var ITEMS = Array.isArray(window.JN_CATALOG) ? window.JN_CATALOG.slice() : [];
+  var CATEGORIES = Array.isArray(window.JN_CATEGORIES) ? window.JN_CATEGORIES.slice() : [{ key: 'all', label: '전체' }];
+
+  var STATUS_META = {
+    live: { label: '판매중', cls: 'status--live' },
+    review: { label: '크몽 심사 중', cls: 'status--review' },
+    ready: { label: '출시 준비', cls: 'status--ready' }
+  };
+
+  function statusPill(item) {
+    var m = STATUS_META[item.status] || STATUS_META.ready;
+    return '<span class="status ' + m.cls + '">' + m.label + '</span>';
+  }
+  function productHref(item) { return 'product.html?id=' + encodeURIComponent(item.id); }
+  function inquiryHref(item) {
+    var qs = new URLSearchParams();
+    if (item.inquiryTask) qs.set('task', item.inquiryTask);
+    qs.set('note', item.inquiryNote || ('문의: ' + item.name));
+    return 'diagnostic.html?' + qs.toString();
+  }
+  function byId(id) {
+    for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i];
+    return null;
+  }
+  function windowFrame(item) {
+    var badge = esc(item.demoBadge || '가상 샘플 데이터');
+    var title = esc(item.name);
+    var img = '<img src="' + esc(item.image) + '" width="' + (item.imageWidth || 1600) + '" height="' + (item.imageHeight || 1000) + '" loading="lazy" decoding="async" alt="' + esc(item.imageAlt || item.name) + '">';
+    var shot = '<button type="button" class="shot-btn" data-lightbox data-src="' + esc(item.image) + '" data-caption="' + esc(item.caption || item.name) + '" data-alt="' + esc(item.imageAlt || item.name) + '" aria-label="' + title + ' 화면 크게 보기">' + img + '<span class="shot-btn-label" aria-hidden="true">크게 보기 ↗</span></button>';
+    return '<div class="window">' +
+      '<div class="window-bar">' +
+        '<span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
+        '<span class="window-url">' + esc(item.windowUrl || item.name) + '</span>' +
+        '<span class="window-tag">' + badge + '</span>' +
+      '</div>' +
+      '<div class="window-body">' + shot + '</div>' +
+    '</div>' +
+    (item.caption ? '<p class="shot-caption">' + esc(item.caption) + '</p>' : '');
+  }
 
   /* ======================================================================
-     1. Lineup (catalog.js) → compare table + product cards + filter + video showcase  (v1.0.0)
+     1. Home — JN 8 미니 카드
      ====================================================================== */
-  var ITEMS = Array.isArray(window.BYJOONOO_CATALOG) ? window.BYJOONOO_CATALOG.slice() : [];
+  var homeGrid = document.getElementById('home-grid');
+  if (homeGrid && ITEMS.length) {
+    homeGrid.innerHTML = ITEMS.map(function (item) {
+      return '<a class="mini-card" href="' + productHref(item) + '" data-id="' + esc(item.id) + '">' +
+        '<div class="mini-top"><span class="mini-kind">' + esc(item.kind || '') + '</span>' + statusPill(item) + '</div>' +
+        '<h3>' + esc(item.name) + '</h3>' +
+        '<p class="mini-tagline">' + esc(item.tagline) + '</p>' +
+        '<div class="mini-foot">' +
+          '<div class="mini-price"><small>시작가</small><strong>' + esc(item.priceFrom) + '</strong></div>' +
+          '<span class="mini-more">자세히 보기 →</span>' +
+        '</div>' +
+      '</a>';
+    }).join('');
+  }
+
+  /* ======================================================================
+     2. Solutions — 필터 + 8종 카드 + 비교표
+     ====================================================================== */
   var grid = document.getElementById('catalog-grid');
   var compareRows = document.getElementById('compare-rows');
   var filterTabs = $all('.filter-tab');
@@ -26,116 +82,57 @@
   var activeFilter = 'all';
   var HAS_LIGHTBOX = !!document.getElementById('lightbox');
 
-  var STATUS_META = {
-    live: { label: '판매중', cls: 'pill--live', short: '판매중' },
-    ready: { label: '출시 준비 완료', cls: 'pill--ready', short: '출시 준비 완료' }
-  };
-  var ARROW_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  var TREND_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>';
-
-  function statusPill(item) {
-    var m = STATUS_META[item.status] || STATUS_META.ready;
-    return '<span class="pill ' + m.cls + '"><i class="dot" aria-hidden="true"></i>' + m.label + '</span>';
-  }
-
-  function inquiryHref(item) {
-    var qs = new URLSearchParams();
-    if (item.inquiryTask) qs.set('task', item.inquiryTask);
-    qs.set('note', item.inquiryNote || ('사전 문의: ' + item.no + '호 ' + item.title + ' (출시 준비 완료)'));
-    return 'diagnostic.html?' + qs.toString();
-  }
-
-  function tierChipsHtml(item) {
-    return '<div class="card-tiers" aria-label="' + esc(item.no) + '호 3단 가격">' + (item.tiers || []).map(function (t) {
-      return '<div class="tier-chip"><span class="tier-label">' + esc(t.label) + '</span><strong class="tier-price">' + esc(t.price) + '</strong><span class="tier-meta">' + esc(t.meta) + '</span></div>';
-    }).join('') + '</div>';
-  }
-
-  function actionsHtml(item) {
-    var title = esc(item.title);
-    var out = [];
-    if (item.demoVideoUrl) {
-      out.push('<button type="button" class="catalog-video-btn" data-video="' + esc(item.demoVideoUrl) + '" data-video-title="' + title + '" aria-label="' + title + ' 작동 영상 보기">▶ ' + esc(item.demoVideoLabel || '작동 영상 보기') + '</button>');
-    }
-    if (item.status === 'live' && item.kmongUrl) {
-      out.push('<a class="escrow-chip escrow-chip--live" href="' + esc(item.kmongUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + title + ' — 크몽 안전결제 바로가기 (새 탭)">크몽 안전결제 바로가기 <span aria-hidden="true">↗</span></a>');
-    } else {
-      out.push('<a class="escrow-chip inquiry-chip" href="' + esc(inquiryHref(item)) + '" aria-label="' + title + ' — 사전 문의 신청">사전 문의 · 출시 알림 받기 ' + ARROW_SVG + '</a>');
-    }
-    out.push('<a class="catalog-link" href="diagnostic.html">무료 진단 →</a>');
-    return out.join('');
-  }
-
-  function catalogCardHtml(item, idx, total) {
-    var badge = esc(item.demoBadge || '가상 샘플 데이터');
-    var title = esc(item.title);
-    var idSafe = esc(item.id);
-    var media;
+  function catalogCardHtml(item) {
+    var media = '';
     if (item.image) {
-      var imgTag = '<img src="' + esc(item.image) + '" width="' + (item.imageWidth || 1600) + '" height="' + (item.imageHeight || 1000) + '" loading="lazy" decoding="async" alt="' + esc(item.imageAlt || item.title) + '">';
-      var shot = HAS_LIGHTBOX
-        ? '<button type="button" class="shot-btn" data-lightbox data-src="' + esc(item.image) + '" data-caption="' + esc(item.caption || item.title) + '" data-alt="' + esc(item.imageAlt || item.title) + '" aria-label="' + title + ' 데모 화면 크게 보기">' + imgTag + '<span class="shot-btn-label" aria-hidden="true">크게 보기 ↗</span></button>'
-        : imgTag;
-      media = '<div class="card-media">' +
-        '<div class="window">' +
-          '<div class="window-bar">' +
-            '<span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
-            '<span class="window-url">' + esc(item.windowUrl || ('demo · ' + item.title)) + '</span>' +
-            '<span class="window-tag">' + badge + '</span>' +
-          '</div>' +
-          '<div class="window-body">' + shot + '</div>' +
-        '</div>' +
-        (item.caption ? '<p class="catalog-caption">' + esc(item.caption) + '</p>' : '') +
+      var badge = esc(item.demoBadge || '가상 샘플 데이터');
+      media = '<div class="p-card-media">' +
+        '<img src="' + esc(item.image) + '" width="' + (item.imageWidth || 1600) + '" height="' + (item.imageHeight || 1000) + '" loading="lazy" decoding="async" alt="' + esc(item.imageAlt || item.name) + '">' +
+        '<span class="p-card-badge">' + badge + '</span>' +
       '</div>';
-    } else {
-      media = '<div class="card-media card-media--none"></div>';
     }
-
-    var features = (item.features || []).map(function (f) {
-      return '<li>' + CHECK_SVG + '<span>' + esc(f) + '</span></li>';
+    var tiers = (item.tiers || []).map(function (t) {
+      return '<div><span>' + esc(t.label) + '</span><strong>' + esc(t.price) + '</strong></div>';
     }).join('');
-
-    var notes = '';
-    if (item.benefit) notes += '<p class="card-note card-note--benefit">' + esc(item.benefit) + '</p>';
-    if (item.priceNote) notes += '<p class="card-note card-note--price">' + esc(item.priceNote) + '</p>';
-
-    return '<article class="catalog-card reveal in" data-id="' + idSafe + '" data-status="' + esc(item.status) + '" data-no="' + esc(item.no) + '" aria-labelledby="card-title-' + idSafe + '">' +
+    var actions = '<a class="btn btn-primary btn-sm" href="' + productHref(item) + '">자세히 보기 ' + ARROW + '</a>';
+    if (item.status === 'live' && item.kmongUrl) {
+      actions += '<a class="btn btn-ghost btn-sm" href="' + esc(item.kmongUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(item.name) + ' — 크몽 안전결제 바로가기 (새 탭)">크몽 안전결제 <span aria-hidden="true">↗</span></a>';
+    } else {
+      actions += '<a class="btn btn-ghost btn-sm" href="' + esc(inquiryHref(item)) + '" aria-label="' + esc(item.name) + ' — 사전 문의">사전 문의 ' + ARROW + '</a>';
+    }
+    var note = '';
+    if (item.status === 'review' && item.kmongNo) {
+      note = '<p class="p-card-note">크몽 심사 중 · 서비스 번호 #' + esc(item.kmongNo) + '</p>';
+    }
+    return '<article class="p-card" data-id="' + esc(item.id) + '" data-category="' + esc(item.category) + '">' +
       media +
-      '<div class="catalog-body">' +
-        '<div class="card-top">' +
-          '<span class="card-no">' + esc(item.no) + '호</span>' +
-          statusPill(item) +
-          '<span class="card-kind">' + esc(item.kind || '') + '</span>' +
-        '</div>' +
-        '<h3 id="card-title-' + idSafe + '">' + title + '</h3>' +
-        '<p class="card-sub">' + esc(item.subtitle) + '</p>' +
-        '<div class="card-outcome">' + TREND_SVG + '<div><span class="card-label">이렇게 바뀝니다</span><p>' + esc(item.outcome) + '</p></div></div>' +
-        '<p class="card-audience"><span class="card-label">이런 분께</span> ' + esc(item.audience) + '</p>' +
-        '<ul class="card-features">' + features + '</ul>' +
-        tierChipsHtml(item) +
-        notes +
-        '<p class="card-guide"><strong>동봉 가이드</strong> · ' + esc(item.guide || '') + '</p>' +
-        '<div class="card-actions">' + actionsHtml(item) + '</div>' +
-        '<p class="card-foot">' + esc(item.meta || '') + '</p>' +
+      '<div class="p-card-body">' +
+        '<div class="p-card-top"><span class="p-card-kind">' + esc(item.kind || '') + ' · ' + esc(item.type || '') + '</span>' + statusPill(item) + '</div>' +
+        '<h3>' + esc(item.name) + '</h3>' +
+        '<p class="p-card-tagline">' + esc(item.tagline) + '</p>' +
+        '<div class="tier-mini" aria-label="' + esc(item.name) + ' 3단 가격">' + tiers + '</div>' +
+        '<div class="p-card-actions">' + actions + '</div>' +
+        note +
       '</div>' +
     '</article>';
   }
 
   function compareRowHtml(item) {
-    var title = esc(item.title);
-    var cta;
+    var buy = statusPill(item);
     if (item.status === 'live' && item.kmongUrl) {
-      cta = statusPill(item) + '<a class="compare-link" href="' + esc(item.kmongUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + title + ' — 크몽 안전결제 바로가기 (새 탭)">크몽 안전결제 ↗</a>';
+      buy += '<a class="link" href="' + esc(item.kmongUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(item.name) + ' — 크몽 안전결제 바로가기 (새 탭)">크몽 안전결제 <span aria-hidden="true">↗</span></a>';
+    } else if (item.status === 'review') {
+      buy += '<a class="link" href="' + esc(inquiryHref(item)) + '">사전 문의 ' + ARROW + '</a>' +
+        (item.kmongNo ? '<span class="ct-kind">서비스 번호 #' + esc(item.kmongNo) + '</span>' : '');
     } else {
-      cta = statusPill(item) + '<a class="compare-link compare-link--ready" href="' + esc(inquiryHref(item)) + '" aria-label="' + title + ' — 사전 문의 신청">사전 문의 →</a>';
+      buy += '<a class="link" href="' + esc(inquiryHref(item)) + '">사전 문의 ' + ARROW + '</a>';
     }
-    return '<tr class="compare-row" data-id="' + esc(item.id) + '" data-status="' + esc(item.status) + '">' +
-      '<td data-label="호수"><div class="td-inner"><span class="compare-no">' + esc(item.no) + '호</span><span class="compare-kind">' + esc(item.kind || '') + '</span></div></td>' +
-      '<td data-label="상품"><div class="td-inner"><strong class="compare-prod-title">' + title + '</strong><span class="compare-prod-sub">' + esc(item.subtitle) + '</span></div></td>' +
-      '<td data-label="무엇이 바뀌나"><div class="td-inner">' + esc(item.outcome) + '</div></td>' +
-      '<td data-label="이런 분께"><div class="td-inner">' + esc(item.audience) + '</div></td>' +
-      '<td data-label="시작가"><div class="td-inner"><span class="compare-price">' + esc(item.priceFrom) + '</span><span class="compare-tiercount">3단 가격</span></div></td>' +
-      '<td data-label="상태 · 구매"><div class="td-inner compare-status">' + cta + '</div></td>' +
+    return '<tr data-id="' + esc(item.id) + '" data-category="' + esc(item.category) + '">' +
+      '<td data-label="제품"><div><a class="ct-name" href="' + productHref(item) + '">' + esc(item.name) + '</a><span class="ct-kind">' + esc(item.kind || '') + ' · ' + esc(item.type || '') + '</span></div></td>' +
+      '<td data-label="무엇을 하나"><div>' + esc(item.outcome) + '</div></td>' +
+      '<td data-label="이런 분께"><div>' + esc(item.audience) + '</div></td>' +
+      '<td data-label="시작가"><div><span class="ct-price">' + esc(item.priceFrom) + '</span></div></td>' +
+      '<td data-label="구매 방법"><div class="ct-buy">' + buy + '</div></td>' +
     '</tr>';
   }
 
@@ -144,38 +141,12 @@
     compareRows.innerHTML = ITEMS.map(compareRowHtml).join('');
   }
 
-  // v0.4.3: LIVE DEMOS 작동 영상 스트립 — demoVideoUrl 이 있는 상품만 자동 노출 (v1.0.0: 3·4·5호 공개 영상만)
-  function renderVideoShowcase() {
-    var wrap = document.getElementById('video-showcase');
-    var vgrid = document.getElementById('video-grid');
-    if (!wrap || !vgrid) return;
-    var vids = ITEMS.filter(function (it) { return !!it.demoVideoUrl; })
-      .sort(function (a, b) { return (a.demoVideoOrder || 9) - (b.demoVideoOrder || 9); });
-    if (!vids.length) { wrap.hidden = true; return; }
-    vgrid.innerHTML = vids.map(function (it) {
-      var t = esc(it.title);
-      return '<article class="video-card">' +
-        '<button type="button" class="video-poster" data-video="' + esc(it.demoVideoUrl) + '" data-video-title="' + t + '" aria-label="' + t + ' 작동 영상 보기">' +
-          '<img src="' + esc(it.image) + '" alt="' + esc(it.imageAlt) + '" loading="lazy">' +
-          '<span class="video-play" aria-hidden="true">▶</span>' +
-          '<span class="video-dur">' + esc(it.demoVideoDur || '25초') + '</span>' +
-        '</button>' +
-        '<div class="video-body">' +
-          '<p class="video-kicker">' + esc(it.demoVideoLabel || '작동 영상') + '</p>' +
-          '<h3>' + t + '</h3>' +
-          '<button type="button" class="video-btn" data-video="' + esc(it.demoVideoUrl) + '" data-video-title="' + t + '" aria-label="' + t + ' 작동 영상 보기">▶ 작동 영상 보기</button>' +
-        '</div>' +
-      '</article>';
-    }).join('');
-    wrap.hidden = false;
-  }
-
   function renderCatalog() {
     if (!grid) return;
-    grid.innerHTML = ITEMS.map(function (item, i) { return catalogCardHtml(item, i, ITEMS.length); }).join('');
+    grid.innerHTML = ITEMS.map(catalogCardHtml).join('');
     filterTabs.forEach(function (tab) {
       var key = tab.getAttribute('data-filter');
-      var count = key === 'all' ? ITEMS.length : ITEMS.filter(function (it) { return it.status === key; }).length;
+      var count = key === 'all' ? ITEMS.length : ITEMS.filter(function (it) { return it.category === key; }).length;
       var slot = tab.querySelector('.tab-count');
       if (slot) slot.textContent = count;
     });
@@ -189,21 +160,21 @@
       tab.classList.toggle('is-active', on);
       tab.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    var cards = $all('.catalog-card', grid);
+    var cards = $all('.p-card', grid);
     var shown = 0;
     cards.forEach(function (card) {
-      var match = key === 'all' || card.getAttribute('data-status') === key;
+      var match = key === 'all' || card.getAttribute('data-category') === key;
       card.hidden = !match;
-      if (match) { shown++; card.classList.add('in'); }
+      if (match) shown++;
     });
     if (catalogCount) {
-      var label = key === 'all' ? '전체' : (key === 'live' ? '판매중' : '출시 준비 완료');
+      var label = '전체';
+      CATEGORIES.forEach(function (c) { if (c.key === key) label = c.label; });
       catalogCount.textContent = label + ' · ' + shown + '개';
     }
   }
 
   renderCompare();
-  renderVideoShowcase();
   if (grid) {
     renderCatalog();
     filterTabs.forEach(function (tab) {
@@ -213,236 +184,222 @@
   }
 
   /* ======================================================================
-     2. Estimate calculator (#calculator) → auto-fill #diagnostic
+     3. Guide — JN 8종 3단계 사용법 카드
      ====================================================================== */
-  var CALC_TIER_META = {
-    basic: { name: '기본', en: 'Essential', sub: '소규모 자동화' },
-    standard: { name: '표준', en: 'Standard', sub: '정산·문의 자동화' },
-    advanced: { name: '고급', en: 'Advanced', sub: 'n8n·Make 통합 세팅' }
-  };
-  var CALC_TYPES = {
-    settlement: {
-      label: '정산·엑셀 취합',
-      task: '정산·마진 정리',
-      // 카탈로그 '스마트스토어·쿠팡 정산 자동화 세팅' (크몽 4호) 기준:
-      // STANDARD 149,000원 / 3일 / 수정 1회 · DELUXE 249,000원 / 5일 / 수정 2회 · PREMIUM 390,000원 / 10일 / 수정 3회
-      cells: {
-        s: { tier: 'basic', lo: 50000, hi: 100000, days: [1, 2], rev: 1 },
-        m: { tier: 'standard', lo: 149000, hi: 249000, days: [3, 5], rev: [1, 2] },
-        l: { tier: 'advanced', lo: 290000, hi: 450000, days: [7, 10], rev: 3 }
-      }
-    },
-    inquiry: {
-      label: '문의 분류·AI 초안',
-      task: '문의·메일 정리',
-      // 카탈로그 '폼·메일 문의 자동 정리 + AI 답장 초안' (크몽 5호) 기준:
-      // STANDARD 119,000원 / 2일 / 수정 1회 · DELUXE 189,000원 / 4일 / 수정 2회 · PREMIUM 249,000원 / 6일 / 수정 3회
-      cells: {
-        s: { tier: 'standard', lo: 119000, hi: 189000, days: [2, 4], rev: [1, 2] },
-        m: { tier: 'standard', lo: 189000, hi: 249000, days: [4, 6], rev: [2, 3] },
-        l: { tier: 'advanced', lo: 290000, hi: 390000, days: [7, 10], rev: 3 }
-      }
-    },
-    dashboard: {
-      label: '손익·마진 대시보드',
-      task: '손익·마진 대시보드',
-      // 대시보드(엑셀 템플릿)는 규모 옵션 대신 템플릿 구성을 보여줍니다.
-      scaleLegend: '템플릿 구성',
-      scaleKey: '템플릿 구성',
-      scaleLabels: { s: 'STANDARD · 7시트', m: 'DELUXE · 11시트', l: 'PREMIUM · 15시트' },
-      // 카탈로그 '셀러 손익·마진 대시보드 (엑셀)' (크몽 3호 · 자료·템플릿) 기준:
-      // 오픈가 STANDARD 35,000원 · DELUXE 59,000원 · PREMIUM 89,000원 (2027-01-05부터 정가 39,000/69,000/99,000원)
-      // v0.5.0: 3호 안전장치 통일 — 구매 후 14일 동일 원인 오류 무상 케어 (결제 즉시 다운로드)
-      cells: {
-        s: { tier: 'basic', lo: 35000, hi: 35000, days: [0, 0], rev: '14일 무상 케어', instant: true, name: '엑셀 템플릿', en: 'STANDARD', sub: '엑셀 7시트 + 가이드 PDF 2종' },
-        m: { tier: 'basic', lo: 59000, hi: 59000, days: [0, 0], rev: '14일 무상 케어', instant: true, name: '엑셀 템플릿', en: 'DELUXE', sub: '엑셀 11시트 + 세금 가이드' },
-        l: { tier: 'basic', lo: 89000, hi: 89000, days: [0, 0], rev: '14일 무상 케어', instant: true, name: '엑셀 템플릿', en: 'PREMIUM', sub: '엑셀 15시트 + 재고·가격 가이드' }
-      }
-    },
-    integration: {
-      label: '다중 앱 연동(n8n·Make)',
-      task: 'n8n·Make 연동',
-      cells: {
-        s: { tier: 'advanced', lo: 290000, hi: 350000, days: [7, 10], rev: 3 },
-        m: { tier: 'advanced', lo: 350000, hi: 450000, days: [7, 10], rev: 3 },
-        l: { tier: 'advanced', lo: 450000, hi: null, days: [10, 14], rev: 3, custom: true }
-      }
-    },
-    // v0.4: 웹·랜딩 상품 2종 (크몽 오픈 예정 · 카탈로그 카드 시작가와 같은 STANDARD 기준)
-    landing: {
-      label: '원페이지 랜딩 제작',
-      task: '웹 랜딩·전용 폼',
-      scaleLegend: '랜딩 구성',
-      scaleKey: '랜딩 구성',
-      scaleLabels: { s: '1페이지 기본', m: '섹션 확장', l: '폼·예약 연동' },
-      cells: {
-        s: { tier: 'standard', lo: 190000, hi: 290000, days: [3, 5], rev: [1, 2], name: '원페이지 랜딩', en: 'STANDARD', sub: '1페이지 기본 구성 · 반응형 · OG·파비콘' },
-        m: { tier: 'advanced', lo: 290000, hi: 390000, days: [5, 7], rev: [2, 3], name: '원페이지 랜딩', en: 'DELUXE', sub: '섹션 확장 구성 · 문의 폼 연결' },
-        l: { tier: 'advanced', lo: 390000, hi: 490000, days: [7, 10], rev: 3, name: '원페이지 랜딩', en: 'PREMIUM', sub: '폼·예약 연동 포함 맞춤 구성' }
-      }
-    },
-    webbundle: {
-      label: '자동화 + 전용 웹 폼',
-      task: '웹 랜딩·전용 폼',
-      scaleLegend: '결합 범위',
-      scaleKey: '결합 범위',
-      scaleLabels: { s: '기본 구성', m: '앱 1~2개 연동', l: '앱 3개 이상 연동' },
-      cells: {
-        s: { tier: 'advanced', lo: 390000, hi: 590000, days: [7, 10], rev: [2, 3], name: '결합 패키지', en: 'STANDARD', sub: '웹 폼 + 구글시트 + AI 답장 초안' },
-        m: { tier: 'advanced', lo: 590000, hi: 790000, days: [10, 14], rev: 3, name: '결합 패키지', en: 'DELUXE', sub: '기본 구성 + 앱 1~2개 연동' },
-        l: { tier: 'advanced', lo: 790000, hi: null, days: [14, 20], rev: 3, custom: true, name: '결합 패키지', en: 'PREMIUM', sub: '기본 구성 + 앱 3개 이상 맞춤 설계' }
-      }
-    }
-  };
-  var SCALE_LABELS = { s: '1~2개', m: '3~5개', l: '6개 이상' };
-  var RUSH_LABELS = { normal: '일반(표준)', rush: '급행(우선 제작)' };
-
-  function scaleConfig() {
-    var t = CALC_TYPES[calc.type] || {};
-    return {
-      legend: t.scaleLegend || '연동 앱·파일 수',
-      prefix: t.scaleKey ? t.scaleKey + ': ' : '연동 앱/파일: ',
-      labels: t.scaleLabels || SCALE_LABELS
-    };
-  }
-
-  var calc = { type: 'settlement', scale: 's', rush: 'normal' };
-
-  function calcRush(lo, hi, days) {
-    // 급행(우선 제작): 금액 +20~30%, 기간 약 40% 단축 기준의 참고 범위
-    var rLo = Math.ceil(lo * 1.2 / 10000) * 10000;
-    var rHi = hi === null ? null : Math.ceil(hi * 1.3 / 10000) * 10000;
-    var a = Math.max(1, Math.round(days[0] * 0.6));
-    var b = Math.max(a, Math.round(days[1] * 0.6));
-    return { lo: rLo, hi: rHi, days: [a, b] };
-  }
-  function rangeText(lo, hi) {
-    if (hi === null) return fmtNum(lo) + '원~';
-    if (lo === hi) return fmtNum(lo) + '원';
-    return fmtNum(lo) + '~' + fmtNum(hi) + '원';
-  }
-  function daysText(days) {
-    if (days[0] === 0 && days[1] === 0) return '즉시 다운로드';
-    return days[0] === days[1] ? days[0] + '일' : days[0] + '~' + days[1] + '일';
-  }
-  function revText(rev) {
-    if (typeof rev === 'string') return rev;
-    if (Array.isArray(rev)) return '수정 ' + rev[0] + '~' + rev[1] + '회';
-    return '수정 ' + rev + '회';
-  }
-
-  function calcState() {
-    var t = CALC_TYPES[calc.type];
-    var cell = t.cells[calc.scale];
-    var meta = CALC_TIER_META[cell.tier];
-    var instant = !!cell.instant; // 디지털 템플릿(즉시 다운로드)은 급행 선택이 적용되지 않습니다.
-    var rush = !instant && calc.rush === 'rush';
-    var r = rush ? calcRush(cell.lo, cell.hi, cell.days) : { lo: cell.lo, hi: cell.hi, days: cell.days };
-    return {
-      typeDef: t,
-      cell: cell,
-      tier: cell.tier,
-      instant: instant,
-      name: cell.name || meta.name,
-      en: cell.en || meta.en,
-      sub: cell.sub || (cell.custom ? 'n8n·Make 맞춤 설계 · 범위 협의' : meta.sub),
-      price: rangeText(r.lo, r.hi),
-      days: daysText(r.days),
-      rev: revText(cell.rev),
-      rush: rush
-    };
-  }
-
-  function updateCalc() {
-    var st = calcState();
-    var tierEl = document.getElementById('calc-tier');
-    var subEl = document.getElementById('calc-tier-sub');
-    var badgeEl = document.getElementById('calc-badge');
-    var priceEl = document.getElementById('calc-price');
-    var daysEl = document.getElementById('calc-days');
-    var revEl = document.getElementById('calc-rev');
-    var rushNote = document.getElementById('calc-rush-note');
-    var box = $('.calc-result');
-    var scaleLegend = document.getElementById('calc-scale-legend');
-    var sc = scaleConfig();
-    if (tierEl) tierEl.textContent = st.name;
-    if (subEl) subEl.textContent = st.sub;
-    if (badgeEl) badgeEl.textContent = st.en;
-    if (priceEl) priceEl.textContent = st.price;
-    if (daysEl) daysEl.textContent = st.days;
-    if (revEl) revEl.textContent = st.rev;
-    if (scaleLegend) scaleLegend.textContent = sc.legend;
-    $all('.calc-opt[data-calc="scale"]').forEach(function (b) {
-      b.textContent = sc.labels[b.getAttribute('data-value')];
-    });
-    $all('.calc-opt[data-calc="rush"]').forEach(function (b) {
-      b.disabled = !!st.instant;
-    });
-    if (rushNote) {
-      if (st.instant) {
-        rushNote.hidden = false;
-        rushNote.textContent = '디지털 템플릿은 결제 후 즉시 다운로드되며, 급행(우선 제작) 선택은 적용되지 않습니다';
-      } else if (st.rush) {
-        rushNote.hidden = false;
-        rushNote.textContent = '급행(우선 제작) 기준 · 금액 +20~30% · 기간 약 40% 단축을 반영한 추정입니다';
-      } else {
-        rushNote.hidden = true;
-        rushNote.textContent = '';
-      }
-    }
-    if (box) box.setAttribute('data-tier', st.tier);
-  }
-
-  // v0.5.0: 계산기 → diagnostic.html 쿼리스트링 자동 전달 (?task=&tool=&time=&note=)
-  var CALC_TOOLS = {
-    settlement: ['스마트스토어·쿠팡', '엑셀'],
-    inquiry: ['메일', '구글시트'],
-    dashboard: ['스마트스토어·쿠팡', '엑셀'],
-    integration: ['n8n·Make'],
-    landing: ['아직 없음'],
-    webbundle: ['n8n·Make']
-  };
-
-  function calcApply() {
-    var st = calcState();
-    var sc = scaleConfig();
-    var scaleLabel = sc.labels[calc.scale];
-    var line = '[계산기] 업무: ' + st.typeDef.label + ' · ' + sc.prefix + scaleLabel +
-      ' · 일정: ' + RUSH_LABELS[calc.rush] + ' · 추천: ' + st.name + (st.en ? ' ' + st.en : '') +
-      ' · 예상 ' + st.price + ' / ' + st.days + ' (참고용 추정)';
-    var tools = (CALC_TOOLS[calc.type] || []).join(',');
-    var qs = new URLSearchParams();
-    qs.set('task', st.typeDef.task);
-    if (tools) qs.set('tool', tools);
-    qs.set('time', RUSH_LABELS[calc.rush]);
-    qs.set('note', line);
-    window.location.href = 'diagnostic.html?' + qs.toString();
-    return line;
-  }
-
-  var calcOpts = $all('.calc-opt');
-  if (calcOpts.length) {
-    calcOpts.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var group = btn.getAttribute('data-calc');
-        var value = btn.getAttribute('data-value');
-        calc[group] = value;
-        calcOpts.forEach(function (other) {
-          if (other.getAttribute('data-calc') !== group) return;
-          var on = other === btn;
-          other.classList.toggle('is-active', on);
-          other.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
-        updateCalc();
-      });
-    });
-    updateCalc();
-    var applyBtn = document.getElementById('calc-apply');
-    if (applyBtn) applyBtn.addEventListener('click', calcApply);
+  var useGrid = document.getElementById('use-grid');
+  if (useGrid && ITEMS.length) {
+    useGrid.innerHTML = ITEMS.map(function (item) {
+      var steps = (item.steps || []).map(function (s, i) {
+        return '<li><span class="use-num">' + (i + 1) + '</span><div><strong>' + esc(s.t) + '</strong><span class="desc">' + esc(s.d) + '</span></div></li>';
+      }).join('');
+      return '<article class="use-card" data-id="' + esc(item.id) + '">' +
+        '<div class="use-top">' + statusPill(item) + '<span class="use-kind">' + esc(item.kind || '') + ' · ' + esc(item.type || '') + '</span></div>' +
+        '<h3>' + esc(item.name) + '</h3>' +
+        '<p class="use-tagline">' + esc(item.tagline) + '</p>' +
+        '<ol class="use-steps">' + steps + '</ol>' +
+        '<p class="use-note"><strong>동봉 가이드</strong> · ' + esc(item.guide || '') + '</p>' +
+        '<a class="text-link" href="' + productHref(item) + '">제품 상세 보기 ' + ARROW + '</a>' +
+      '</article>';
+    }).join('');
   }
 
   /* ======================================================================
-     3. Lightbox (demo image zoom) — ESC / × / backdrop close
+     4. Product detail — product.html?id=...
+     ====================================================================== */
+  var productRoot = document.getElementById('product-root');
+  if (productRoot) {
+    var params = new URLSearchParams(window.location.search);
+    var pid = (params.get('id') || '').trim();
+    var product = pid ? byId(pid) : (ITEMS[0] || null);
+    if (!product) {
+      productRoot.innerHTML = '<div class="product-missing">' +
+        '<p class="eyebrow">JN Product</p>' +
+        '<h1>제품을 찾을 수 없습니다</h1>' +
+        '<p>주소의 제품 번호가 올바르지 않습니다. JN 8종 목록에서 다시 선택해 주세요.</p>' +
+        '<div class="other-grid" style="justify-content:center">' + ITEMS.map(function (it) {
+          return '<a class="other-chip" href="' + productHref(it) + '">' + esc(it.name) + '</a>';
+        }).join('') + '</div>' +
+        '<p style="margin-top:24px"><a class="btn btn-primary" href="solutions.html">제품·가격 전체 보기 ' + ARROW + '</a></p>' +
+      '</div>';
+      document.title = '제품을 찾을 수 없습니다 — BY joonoo';
+    } else {
+      renderProduct(product);
+    }
+  }
+
+  function setMeta(selector, attr, value) {
+    var el = doc.querySelector(selector);
+    if (el) el.setAttribute(attr, value);
+  }
+
+  function renderProduct(item) {
+    var title = esc(item.name);
+    var live = item.status === 'live' && item.kmongUrl;
+    var review = item.status === 'review';
+    var primaryCta, secondaryCta;
+    if (live) {
+      primaryCta = '<a class="btn btn-primary btn-lg" href="' + esc(item.kmongUrl) + '" target="_blank" rel="noopener noreferrer" data-kmong aria-label="' + title + ' — 크몽 안전결제 바로가기 (새 탭)">크몽 안전결제 바로가기 <span aria-hidden="true">↗</span></a>';
+      secondaryCta = '<a class="btn btn-ghost btn-lg" href="' + esc(inquiryHref(item)) + '">무료 1차 진단</a>';
+    } else {
+      primaryCta = '<a class="btn btn-primary btn-lg" href="' + esc(inquiryHref(item)) + '">사전 문의 · 출시 알림 받기 ' + ARROW + '</a>';
+      secondaryCta = '<a class="btn btn-ghost btn-lg" href="' + esc(inquiryHref(item)) + '">무료 1차 진단</a>';
+    }
+
+    var media = windowFrame(item);
+    var videoBtns = '';
+    if (item.demoVideoUrl) {
+      videoBtns = '<button type="button" class="btn btn-primary" data-video="' + esc(item.demoVideoUrl) + '" data-video-title="' + title + '" aria-label="' + title + ' 작동 영상 보기">▶ ' + esc(item.demoVideoLabel || '작동 영상 보기') + ' <span class="mono" style="font-size:12px;opacity:.75">' + esc(item.demoVideoDur || '') + '</span></button>';
+    }
+
+    var features = (item.features || []).map(function (f) {
+      return '<li>' + CHECK_SVG + '<span>' + esc(f) + '</span></li>';
+    }).join('');
+
+    var tiers = (item.tiers || []).map(function (t) {
+      return '<div class="tier-card">' +
+        '<span class="tier-label">' + esc(t.label) + '</span>' +
+        '<strong class="tier-price">' + esc(t.price) + '</strong>' +
+        '<span class="tier-meta">' + esc(t.meta) + '</span>' +
+      '</div>';
+    }).join('');
+
+    var tierNotes = '';
+    if (item.priceNote) tierNotes += '<p class="tier-note">' + esc(item.priceNote) + '</p>';
+    if (item.benefit) tierNotes += '<p class="tier-note tier-note--benefit">' + esc(item.benefit) + '</p>';
+
+    var steps = (item.steps || []).map(function (s, i) {
+      return '<div class="step-card">' +
+        '<span class="step-num">' + (i + 1) + '</span>' +
+        '<h3>' + esc(s.t) + '</h3>' +
+        '<p>' + esc(s.d) + '</p>' +
+      '</div>';
+    }).join('');
+
+    var reviewNote = '';
+    if (review) {
+      reviewNote = '<p class="review-note">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>' +
+        '<span>크몽 심사 중입니다 · 서비스 번호 <strong>#' + esc(item.kmongNo) + '</strong>. 승인이 나면 이 페이지에 크몽 안전결제 버튼이 열립니다. 그 전에는 사전 문의로 먼저 안내드립니다.</span>' +
+      '</p>';
+    }
+
+    var demoCopy = item.demoVideoUrl
+      ? '스크린샷과 ' + esc(item.demoVideoDur || '') + ' 작동 영상은 가상 샘플 데이터로 실행한 결과이며 실제 고객 정보가 아닙니다. 버튼을 누르면 그때 영상만 불러옵니다.'
+      : '스크린샷은 가상 샘플 데이터로 실행한 결과이며 실제 고객 정보가 아닙니다. 이 제품의 작동 영상은 준비 중이고, 무료 진단에서 실제 화면을 먼저 보여 드립니다.';
+    var demoActions = videoBtns + '<a class="btn btn-ghost" href="solutions.html">다른 JN 제품 보기 ' + ARROW + '</a>';
+
+    var others = ITEMS.map(function (it) {
+      var cur = it.id === item.id;
+      return '<a class="other-chip' + (cur ? ' is-current' : '') + '" href="' + productHref(it) + '"' + (cur ? ' aria-current="page"' : '') + '>' + esc(it.name) + '</a>';
+    }).join('');
+
+    productRoot.innerHTML =
+      '<nav class="breadcrumb" aria-label="현재 위치">' +
+        '<a href="index.html">홈</a><span aria-hidden="true">/</span>' +
+        '<a href="solutions.html">제품·가격</a><span aria-hidden="true">/</span>' +
+        '<span aria-current="page">' + title + '</span>' +
+      '</nav>' +
+
+      '<section class="product-hero" aria-labelledby="product-title">' +
+        '<div class="product-copy">' +
+          '<div class="product-tags">' + statusPill(item) + '<span class="product-kind">' + esc(item.kind || '') + ' · ' + esc(item.type || '') + '</span></div>' +
+          '<h1 id="product-title">' + title + '</h1>' +
+          '<p class="product-tagline">' + esc(item.tagline) + '</p>' +
+          '<p class="product-sub">' + esc(item.subtitle) + '</p>' +
+          '<div class="product-price-line"><span>시작가</span><strong>' + esc(item.priceFrom) + '</strong><span>· 3단 구성</span></div>' +
+          '<div class="product-actions">' + primaryCta + secondaryCta + '</div>' +
+          reviewNote +
+          '<p class="product-meta"><strong>동봉 가이드</strong> · ' + esc(item.guide || '') + '</p>' +
+        '</div>' +
+        '<div class="product-media">' + media + '</div>' +
+      '</section>' +
+
+      '<section class="product-block" aria-labelledby="sec-benefit">' +
+        '<div class="product-block-head"><p class="eyebrow">Benefits</p><h2 id="sec-benefit">핵심 혜택</h2></div>' +
+        '<div class="benefit-grid">' +
+          '<div class="benefit-box"><span class="label">이렇게 바뀝니다</span><p>' + esc(item.outcome) + '</p></div>' +
+          '<div class="benefit-box"><span class="label">이런 분께</span><p>' + esc(item.audience) + '</p></div>' +
+        '</div>' +
+        '<ul class="check-list">' + features + '</ul>' +
+      '</section>' +
+
+      '<section class="product-block" aria-labelledby="sec-price">' +
+        '<div class="product-block-head"><p class="eyebrow">Pricing</p><h2 id="sec-price">3단 가격</h2></div>' +
+        '<div class="tier-grid">' + tiers + '</div>' +
+        (tierNotes ? '<div class="tier-notes">' + tierNotes + '</div>' : '') +
+        '<div class="product-actions" style="margin-top:22px">' + primaryCta + '</div>' +
+      '</section>' +
+
+      '<section class="product-block" aria-labelledby="sec-steps">' +
+        '<div class="product-block-head"><p class="eyebrow">How it works</p><h2 id="sec-steps">3단계 사용법</h2></div>' +
+        '<div class="step-grid">' + steps + '</div>' +
+      '</section>' +
+
+      '<section class="product-block" aria-labelledby="sec-demo">' +
+        '<div class="demo-box">' +
+          '<div><h3 id="sec-demo">데모 안내</h3><p>' + demoCopy + '</p></div>' +
+          '<div class="demo-box-actions">' + demoActions + '</div>' +
+        '</div>' +
+      '</section>' +
+
+      '<section class="product-block" aria-labelledby="sec-other">' +
+        '<div class="product-block-head"><p class="eyebrow">More JN</p><h2 id="sec-other">다른 JN 제품</h2></div>' +
+        '<div class="other-grid">' + others + '</div>' +
+      '</section>' +
+
+      '<section class="product-block" style="border-top:0;padding-top:0">' +
+        '<div class="cta-band">' +
+          '<div><h2>어떤 JN 제품이 맞을지 모르겠다면,</h2><p>반복되는 일을 5개 항목으로 알려 주시면 가능 여부·포함 범위·금액·기간을 무료로 안내해 드립니다.</p></div>' +
+          '<a class="btn btn-primary btn-lg" href="diagnostic.html">무료 1차 진단 신청 ' + ARROW + '</a>' +
+        '</div>' +
+      '</section>';
+
+    // dynamic title / meta / JSON-LD
+    document.title = item.name + ' — BY joonoo';
+    var desc = item.tagline + ' · ' + item.name + ' 시작가 ' + item.priceFrom;
+    setMeta('meta[name="description"]', 'content', desc);
+    setMeta('meta[property="og:title"]', 'content', item.name + ' — BY joonoo');
+    setMeta('meta[property="og:description"]', 'content', desc);
+    setMeta('meta[name="twitter:title"]', 'content', item.name + ' — BY joonoo');
+    setMeta('meta[name="twitter:description"]', 'content', desc);
+    var canon = SITE + 'product.html?id=' + encodeURIComponent(item.id);
+    setMeta('link[rel="canonical"]', 'href', canon);
+    setMeta('meta[property="og:url"]', 'content', canon);
+    var ogImage = SITE + item.image;
+    setMeta('meta[property="og:image"]', 'content', ogImage);
+    setMeta('meta[property="og:image:secure_url"]', 'content', ogImage);
+    setMeta('meta[name="twitter:image"]', 'content', ogImage);
+
+    var oldLd = document.getElementById('product-jsonld');
+    if (oldLd && oldLd.parentNode) oldLd.parentNode.removeChild(oldLd);
+    var ld = {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      'name': item.name,
+      'description': item.subtitle,
+      'brand': { '@type': 'Brand', 'name': 'JN' },
+      'image': ogImage,
+      'offers': (item.tiers || []).map(function (t) {
+        var o = {
+          '@type': 'Offer',
+          'name': item.name + ' ' + t.label,
+          'price': String(parseInt(String(t.price).replace(/[^0-9]/g, ''), 10) || 0),
+          'priceCurrency': 'KRW',
+          'availability': live ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder'
+        };
+        if (live) o.url = item.kmongUrl;
+        return o;
+      })
+    };
+    var script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.id = 'product-jsonld';
+    script.textContent = JSON.stringify(ld);
+    document.head.appendChild(script);
+  }
+
+  /* ======================================================================
+     5. Lightbox (demo image zoom) — ESC / × / backdrop close
      ====================================================================== */
   var lightbox = document.getElementById('lightbox');
   var lbImg = document.getElementById('lightbox-img');
@@ -503,7 +460,6 @@
       if (lightbox.hidden) return;
       if (e.key === 'Escape') { closeLightbox(); return; }
       if (e.key === 'Tab') {
-        // keep focus inside the dialog (zoom button ↔ close button)
         var focusables = [lbZoom, lbClose].filter(Boolean);
         if (!focusables.length) return;
         var idx = focusables.indexOf(doc.activeElement);
@@ -515,7 +471,7 @@
   }
 
   /* ======================================================================
-     3-B. Video modal (v0.4.3 — youtube-nocookie lazy embed, click to load)
+     6. Video modal (youtube-nocookie lazy embed, click to load)
      ====================================================================== */
   var vmodal = document.getElementById('video-modal');
   var vstage = document.getElementById('video-modal-stage');
@@ -574,97 +530,16 @@
   }
 
   /* ======================================================================
-     4. Before / After example-flow toggle (#demos)
-     ====================================================================== */
-  var flowTabs = $all('.flow-tab');
-  var flowPanels = $all('[data-flow-panel]');
-  if (flowTabs.length && flowPanels.length) {
-    flowTabs.forEach(function (tab) {
-      tab.addEventListener('click', function () {
-        var key = tab.getAttribute('data-flow');
-        flowTabs.forEach(function (t) {
-          var on = t === tab;
-          t.classList.toggle('is-active', on);
-          t.setAttribute('aria-pressed', on ? 'true' : 'false');
-        });
-        flowPanels.forEach(function (p) {
-          p.hidden = p.getAttribute('data-flow-panel') !== key;
-        });
-      });
-    });
-  }
-
-  /* ======================================================================
-     5. Compact mobiles — collapsible pricing feature lists
-     ====================================================================== */
-  var priceMoreBtns = $all('[data-price-more]');
-  var priceCards = $all('.price-card');
-  if (priceCards.length) {
-    // Desktop: all lists are always visible (CSS ignores is-open). ≤640px: collapsed by default,
-    // expanded by the '포함 범위 보기' button — on desktop load the featured tier starts open.
-    var isCompact = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
-    priceCards.forEach(function (card) {
-      if (!isCompact && card.classList.contains('price-card--featured')) card.classList.add('is-open');
-      syncPriceMore(card);
-    });
-  }
-  function syncPriceMore(card) {
-    var btn = card.querySelector('[data-price-more]');
-    if (!btn) return;
-    var open = card.classList.contains('is-open');
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    var label = btn.querySelector('.price-more-text');
-    if (label) label.textContent = open ? '포함 범위 접기' : '포함 범위 보기';
-  }
-  priceMoreBtns.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var card = btn.closest('.price-card');
-      if (!card) return;
-      card.classList.toggle('is-open');
-      syncPriceMore(card);
-    });
-  });
-
-  /* ======================================================================
-     6. Scroll progress hairline + header state + nav scroll-spy
+     7. Header state + mobile menu
      ====================================================================== */
   var header = $('.site-header');
-  var progressBar = document.getElementById('scroll-progress-bar');
   function onScroll() {
     if (header) header.classList.toggle('is-scrolled', window.scrollY > 8);
-    if (progressBar) {
-      var docEl = doc.documentElement;
-      var max = docEl.scrollHeight - window.innerHeight;
-      var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      progressBar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
-    }
   }
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
   window.addEventListener('load', onScroll);
   onScroll();
 
-  var spyLinks = $all('.nav-link[data-spy]');
-  if (spyLinks.length) {
-    var spyPairs = spyLinks.map(function (link) {
-      return { link: link, section: document.getElementById(link.getAttribute('data-spy')) };
-    }).filter(function (p) { return p.section; });
-    var spy = function () {
-      var mark = window.scrollY + (header ? header.offsetHeight : 72) + 80;
-      var current = null;
-      spyPairs.forEach(function (p) {
-        if (p.section.getBoundingClientRect().top + window.scrollY <= mark) current = p.link;
-      });
-      spyLinks.forEach(function (link) { link.classList.toggle('is-active', link === current); });
-    };
-    window.addEventListener('scroll', spy, { passive: true });
-    window.addEventListener('resize', spy);
-    spy();
-  }
-
-  /* ======================================================================
-     7. Mobile menu
-     ====================================================================== */
   var toggle = $('.menu-toggle');
   var mobileMenu = document.getElementById('mobile-menu');
   if (toggle && mobileMenu) {
@@ -691,7 +566,7 @@
   }
 
   /* ======================================================================
-     8. Reveal on scroll (progressive enhancement — runs after catalog render)
+     8. Reveal on scroll (progressive enhancement)
      ====================================================================== */
   var revealEls = $all('.reveal');
   if ('IntersectionObserver' in window && revealEls.length) {
@@ -709,36 +584,9 @@
       revealEls.forEach(function (el) { el.classList.add('in'); });
     });
   }
-  // Filtered-in cards should never stay hidden by the reveal animation
-  window.addEventListener('beforeprint', function () {
-    $all('.catalog-card').forEach(function (c) { c.classList.add('in'); });
-  });
 
   /* ======================================================================
-     9. FAQ accordion
-     ====================================================================== */
-  var faqItems = $all('.faq-item');
-  faqItems.forEach(function (item) {
-    var btn = item.querySelector('.faq-q');
-    var panel = item.querySelector('.faq-a');
-    if (!btn || !panel) return;
-    var panelId = panel.id;
-    btn.setAttribute('aria-controls', panelId);
-    btn.addEventListener('click', function () {
-      var willOpen = !item.classList.contains('is-open');
-      faqItems.forEach(function (other) {
-        if (other === item) return;
-        other.classList.remove('is-open');
-        var ob = other.querySelector('.faq-q');
-        if (ob) ob.setAttribute('aria-expanded', 'false');
-      });
-      item.classList.toggle('is-open', willOpen);
-      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-    });
-  });
-
-  /* ======================================================================
-     10. Free diagnostic form → Google Forms 접수
+     9. Free diagnostic form → Google Forms 접수
          (BY joonoo 무료 1차 진단 접수 · 응답은 연결된 구글시트에 저장 + 담당자 메일 알림)
      ====================================================================== */
   var DIAG_FORM = {
@@ -749,7 +597,6 @@
       tools: 'entry.1361946082',
       hours: 'entry.787877072',
       memo: 'entry.860157395',
-      // v0.4.5: Q5 회신받을 이메일 또는 연락처 (Google Form 단답형 · 필수)
       contact: 'entry.92299928'
     }
   };
@@ -827,7 +674,6 @@
         headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
         body: body.toString()
       }).then(function () {
-        // no-cors 요청은 응답 내용을 읽을 수 없으므로(opaque) 요청 완료 시점에 접수 완료 화면을 보여 준다.
         setSending(false);
         result.classList.add('is-shown');
         result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -871,7 +717,7 @@
   }
 
   /* ======================================================================
-     10-B. v0.5.0 — diagnostic.html 쿼리스트링 프리필
+     10. diagnostic.html 쿼리스트링 프리필
            (?task=...&tool=...&time=...&note=... → Q1·Q2·Q3·Q4 자동 채움)
      ====================================================================== */
   if (form) {
@@ -904,17 +750,17 @@
             $all('option', hoursSel).forEach(function (o) { if (o.value === qTime) matchedTime = true; });
             if (matchedTime) hoursSel.value = qTime;
           }
-          prefilled.push(['희망 일정', qTime + (matchedTime ? '' : ' (계산기 선택값)')]);
+          prefilled.push(['희망 일정', qTime]);
         }
         if (qNote) {
           var memoEl = form.querySelector('#field-memo');
           if (memoEl) {
             var cur = memoEl.value.trim();
-            if (!cur || cur.indexOf('[계산기]') === 0) memoEl.value = qNote;
-            else memoEl.value = cur + '\n' + qNote;
+            if (!cur) memoEl.value = qNote;
+            else if (cur.indexOf(qNote) === -1) memoEl.value = cur + '\n' + qNote;
             memoEl.dispatchEvent(new Event('input', { bubbles: true }));
           }
-          prefilled.push(['계산기 메모', qNote]);
+          prefilled.push(['메모', qNote]);
         }
         var banner = document.getElementById('prefill-banner');
         var listEl = document.getElementById('prefill-list');
@@ -948,19 +794,4 @@
     if (card) params.item_id = card.getAttribute('data-id');
     window.gtag('event', 'kmong_click', params);
   });
-
-  /* ======================================================================
-     12. v0.4.5 — Mobile sticky CTA bar: hide while #diagnostic is in view
-         (<= 768px only; desktop bar is display:none via styles.css)
-     ====================================================================== */
-  var ctaBar = document.getElementById('mobile-cta-bar');
-  var diagSection = document.getElementById('diagnostic');
-  if (ctaBar && diagSection && 'IntersectionObserver' in window) {
-    var ctaObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        ctaBar.classList.toggle('is-hidden', entry.isIntersecting);
-      });
-    }, { threshold: 0.08 });
-    ctaObserver.observe(diagSection);
-  }
 })();
