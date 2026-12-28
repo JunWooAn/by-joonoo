@@ -16,6 +16,7 @@
   var ARROW = '<span aria-hidden="true">→</span>';
   var ITEMS = Array.isArray(window.JN_CATALOG) ? window.JN_CATALOG.slice() : [];
   var CATEGORIES = Array.isArray(window.JN_CATEGORIES) ? window.JN_CATEGORIES.slice() : [{ key: 'all', label: '전체' }];
+  var POLICY = window.JN_POLICY || {};
 
   var STATUS_META = {
     live: { label: '판매중', cls: 'status--live' },
@@ -265,6 +266,22 @@
     var tierNotes = '';
     if (item.priceNote) tierNotes += '<p class="tier-note">' + esc(item.priceNote) + '</p>';
     if (item.benefit) tierNotes += '<p class="tier-note tier-note--benefit">' + esc(item.benefit) + '</p>';
+    if (POLICY.priceBasis) tierNotes += '<p class="tier-note"><strong>가격 기준</strong> — ' + esc(POLICY.priceBasis) + '</p>';
+
+    var scopeSection = '';
+    if (Array.isArray(POLICY.scopeInclude) && Array.isArray(POLICY.scopeExclude)) {
+      var scopeInc = POLICY.scopeInclude.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+      var scopeExc = POLICY.scopeExclude.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+      var scopeNotes = [POLICY.supportNote, POLICY.taxNote, POLICY.privacyRetention ? '개인정보 보관: ' + POLICY.privacyRetention : ''].filter(Boolean).map(esc).join(' · ');
+      scopeSection = '<section class="product-block" aria-labelledby="sec-scope">' +
+        '<div class="product-block-head"><p class="eyebrow">Scope</p><h2 id="sec-scope">포함 / 포함되지 않음</h2></div>' +
+        '<div class="scope-grid">' +
+          '<div class="scope-box scope-box--in"><h3>포함</h3><ul>' + scopeInc + '</ul></div>' +
+          '<div class="scope-box scope-box--out"><h3>포함되지 않음</h3><ul>' + scopeExc + '</ul></div>' +
+        '</div>' +
+        (scopeNotes ? '<p class="scope-note">' + scopeNotes + '</p>' : '') +
+      '</section>';
+    }
 
     var steps = (item.steps || []).map(function (s, i) {
       return '<div class="step-card">' +
@@ -321,6 +338,8 @@
         '</div>' +
         '<ul class="check-list">' + features + '</ul>' +
       '</section>' +
+
+      scopeSection +
 
       '<section class="product-block" aria-labelledby="sec-price">' +
         '<div class="product-block-head"><p class="eyebrow">Pricing</p><h2 id="sec-price">3단 가격</h2></div>' +

@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
 
+# Served under /by-joonoo/ (project page). Origin-root /robots.txt is not part of this repo.
 Sitemap: https://junwooan.github.io/by-joonoo/sitemap.xml
+# HTML sitemap (crawl hub): https://junwooan.github.io/by-joonoo/sitemap.html

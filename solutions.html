@@ -7,8 +7,9 @@
   <title>JN 제품·가격 — 제품 라인업과 3단 가격 — BY joonoo</title>
   <meta name="description" content="BY joonoo JN 업무 자동화 8종 라인업과 3단 가격. 정산·장부(JN 장부·오토주문·마진레이더), 문의·응대(JN 오토문의·미니봇), 웹·랜딩(JN 쇼룸), 구독·관리(JN 케어), 패키지(JN 스위트)를 카테고리로 골라 보고 한 표로 비교하세요.">
   <meta name="theme-color" content="#ffffff">
-  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/jn-symbol-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/jn-symbol-64.png">
+  <link rel="icon" type="image/svg+xml" href="assets/jn-symbol.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="canonical" href="https://junwooan.github.io/by-joonoo/solutions.html">
   <meta property="og:url" content="https://junwooan.github.io/by-joonoo/solutions.html">
@@ -76,8 +77,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="index.html" aria-label="BY joonoo 홈">
-        <img class="brand-mark" src="assets/logo-mark.png" alt="" width="34" height="34">
-        <span class="brand-name">BY joonoo</span>
+        <img class="brand-logo" src="assets/by-joonoo-wordmark-a.svg" alt="By JooNoo — AUTOMATION STUDIO" width="139" height="44">
       </a>
       <nav class="nav" aria-label="주요 메뉴">
         <a class="nav-link" href="index.html">홈</a>
@@ -125,13 +125,30 @@
         </div>
 
         <div class="catalog-grid" id="catalog-grid"></div>
-        <noscript><p class="section-sub">자바스크립트를 켜면 JN 8종 카드가 표시됩니다. 각 제품의 상세 가격은 <a class="inline-link" href="guide.html">사용법·FAQ 페이지</a>에서도 확인하실 수 있습니다.</p></noscript>
+
+        <!-- JN 8종 바로가기 (정적 HTML · JS 없이도 크롤러·방문자가 읽는 링크) -->
+        <nav class="quick-links" aria-label="JN 8종 바로가기">
+          <p class="quick-links-title">JN 8종 바로가기</p>
+          <div class="quick-links-list">
+            <a class="quick-link" href="product.html?id=sheet">JN 장부 <span>35,000원~</span></a>
+            <a class="quick-link" href="product.html?id=order">JN 오토주문 <span>149,000원~</span></a>
+            <a class="quick-link" href="product.html?id=desk">JN 오토문의 <span>119,000원~</span></a>
+            <a class="quick-link" href="product.html?id=radar">JN 마진레이더 <span>99,000원~</span></a>
+            <a class="quick-link" href="product.html?id=bot">JN 미니봇 <span>149,000원~</span></a>
+            <a class="quick-link" href="product.html?id=showroom">JN 쇼룸 <span>190,000원~</span></a>
+            <a class="quick-link" href="product.html?id=care">JN 케어 <span>월 59,000원~</span></a>
+            <a class="quick-link" href="product.html?id=suite">JN 스위트 <span>590,000원~</span></a>
+          </div>
+        </nav>
+
+        <noscript><p class="section-sub">자바스크립트를 켜면 JN 8종 카드가 표시됩니다. 위의 'JN 8종 바로가기' 목록에서도 각 제품 상세로 바로 이동하실 수 있고, 상세 가격은 <a class="inline-link" href="guide.html">사용법·FAQ 페이지</a>에서도 확인하실 수 있습니다.</p></noscript>
 
         <div class="note-box" style="margin-top:28px">
-          <p><strong>3단 가격 안내</strong> — 모든 제품은 STANDARD · DELUXE · PREMIUM 3단 구성입니다(JN 케어는 LIGHT · STANDARD · PRO, JN 스위트는 STARTER · BUSINESS · ALL-IN-ONE FLAGSHIP). 표시된 금액은 각 제품의 시작가이며, 작업 범위 확인 후 최종 금액을 확정합니다.</p>
+          <p><strong>3단 가격 안내</strong> — 모든 제품은 STANDARD · DELUXE · PREMIUM 3단 구성입니다(JN 케어는 LIGHT · STANDARD · PRO, JN 스위트는 STARTER · BUSINESS · ALL-IN-ONE FLAGSHIP). 표시된 금액은 각 제품의 가장 낮은 단계의 시작가이며, 단계가 올라갈수록 시트 수·채널 수·수정 횟수·기간이 늘어납니다(예: JN 오토주문 STANDARD 3일·수정 1회 → DELUXE 5일·수정 2회 → PREMIUM 10일·수정 3회). 작업 범위 확인 후 최종 금액을 확정합니다.</p>
           <p><strong>크몽 안전결제</strong> — 판매 중인 JN 장부 · JN 오토주문 · JN 오토문의는 카드의 크몽 안전결제 버튼으로 바로 연결됩니다. JN 마진레이더 · JN 미니봇 · JN 쇼룸 · JN 케어 · JN 스위트 5종은 크몽 승인 대기 중이며, 승인 전에는 사전 문의로 먼저 안내드립니다.</p>
           <p><strong>런칭가 안내</strong> — 판매 중인 3종은 런칭 기간 한정가이며, 2027-01-05부터 정가로 전환됩니다. JN 장부 39,000 / 69,000 / 99,000원 · JN 오토주문 199,000 / 329,000 / 490,000원 · JN 오토문의 149,000 / 249,000 / 329,000원.</p>
-          <p><strong>추가 비용</strong> — 견적서에 없던 추가 비용은 받지 않으며, 외부 도구 구독료(Make·AI API 등)는 고객 계정 기준으로 별도 안내합니다.</p>
+          <p><strong>무상 케어 범위</strong> — 포함: 견적서에 적힌 작업 범위 · 동봉 가이드와 3단계 사용법 · 14일 동일 원인 오류 무상 케어. 제외: 플랫폼 양식 변경, 고객 파일 형식 변경, 신규 채널 추가, 범위 밖 기능 추가·수정 횟수 초과(별도 견적), 외부 도구 구독료(고객 계정 기준).</p>
+          <p><strong>추가 비용·거래 안내</strong> — 견적서에 없던 추가 비용은 받지 않으며, 외부 도구 구독료(Make·AI API 등)는 고객 계정 기준으로 별도 안내합니다. 판매자는 개인(비사업자)으로 세금계산서 발행은 불가합니다.</p>
         </div>
       </div>
     </section>
@@ -182,8 +199,7 @@
       <div class="footer-top">
         <div class="footer-brand">
           <a class="brand" href="index.html" aria-label="BY joonoo 홈">
-            <img class="brand-mark" src="assets/logo-mark.png" alt="" width="34" height="34">
-            <span class="brand-name">BY joonoo</span>
+            <img class="brand-logo brand-logo--footer" src="assets/by-joonoo-wordmark-a.svg" alt="By JooNoo — AUTOMATION STUDIO" width="139" height="44">
           </a>
           <p>스마트스토어·쿠팡 셀러와 1인 사업자를 위한 업무 자동화 8종, JN. 무엇이 바뀌고 얼마가 드는지 먼저 확인하세요.</p>
         </div>
@@ -193,16 +209,17 @@
           <a href="guide.html">사용법·FAQ</a>
           <a href="margin-calculator.html">실마진 계산기</a>
           <a href="diagnostic.html">무료 1차 진단</a>
+          <a href="sitemap.html">사이트맵</a>
         </nav>
       </div>
       <div class="footer-legal">
-        <p><strong>운영</strong> BY joonoo · <strong>크몽 안전결제</strong> <a href="https://kmong.com/@byjoonoo" target="_blank" rel="noopener noreferrer">@BYJooNoo</a></p>
-        <p><strong>개인정보 처리 안내</strong> — 실마진 계산기 입력값은 서버로 전송·저장되지 않고 이 브라우저 안에서만 계산됩니다. 무료 1차 진단은 Google Forms로 접수되어 구글시트에 저장되며, 입력한 연락처·메모는 진단 회신 용도로만 사용하고 제3자에 공유하지 않습니다.</p>
+        <p><strong>운영</strong> BY joonoo · <strong>크몽 안전결제</strong> <a href="https://kmong.com/@byjoonoo" target="_blank" rel="noopener noreferrer">@BYJooNoo</a> · 개인(비사업자) 판매자로 세금계산서 발행은 불가합니다</p>
+        <p><strong>개인정보 처리 안내</strong> — 실마진 계산기 입력값은 서버로 전송·저장되지 않고 이 브라우저 안에서만 계산됩니다. 무료 1차 진단은 Google Forms로 접수되어 구글시트에 저장되며, 입력한 연락처·메모는 진단 회신 용도로만 사용하고 제3자에 공유하지 않습니다. 보관 기간은 상담 종료 후 1년(법령 의무 보존 제외)이며, 그 뒤 삭제합니다.</p>
       </div>
       <div class="footer-bottom">
         <span>© 2026 BY joonoo. All rights reserved.</span>
         <span class="footer-note">크몽 안전결제 · JN 8종 · 무료 1차 진단</span>
-        <span class="mono">운영 중 · v2.1.0</span>
+        <span class="mono">운영 중 · v2.2.0</span>
       </div>
     </div>
   </footer>

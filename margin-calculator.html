@@ -7,8 +7,9 @@
   <title>스마트스토어 수수료·실마진 10초 계산기 — BY joonoo</title>
   <meta name="description" content="판매가·원가·배송비·수수료율만 넣으면 스마트스토어·쿠팡 셀러의 실마진과 마진율을 즉시 계산합니다. 무료 계산기 · 로그인·설치 없이 이 브라우저에서만 계산 · BY joonoo">
   <meta name="theme-color" content="#ffffff">
-  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/jn-symbol-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/jn-symbol-64.png">
+  <link rel="icon" type="image/svg+xml" href="assets/jn-symbol.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="canonical" href="https://junwooan.github.io/by-joonoo/margin-calculator.html">
   <meta property="og:url" content="https://junwooan.github.io/by-joonoo/margin-calculator.html">
@@ -55,8 +56,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="index.html" aria-label="BY joonoo 홈">
-        <img class="brand-mark" src="assets/logo-mark.png" alt="" width="34" height="34">
-        <span class="brand-name">BY joonoo</span>
+        <img class="brand-logo" src="assets/by-joonoo-wordmark-a.svg" alt="By JooNoo — AUTOMATION STUDIO" width="139" height="44">
       </a>
       <nav class="nav" aria-label="주요 메뉴">
         <a class="nav-link" href="index.html">홈</a>
@@ -126,7 +126,7 @@
               <div class="mc-chips" role="group" aria-label="수수료율 빠른 선택">
                 <button type="button" class="mc-chip is-active" data-fee="6.63" aria-pressed="true">스마트스토어 일반 6.63%</button>
                 <button type="button" class="mc-chip" data-fee="4.63" aria-pressed="false">마케팅 유입 4.63%</button>
-                <button type="button" class="mc-chip" data-fee="8.58" aria-pressed="false">쿠팡 가전·생활 8.58%</button>
+                <button type="button" class="mc-chip" data-fee="8.58" aria-pressed="false">쿠팡 카테고리 예시 8.58%</button>
               </div>
             </div>
           </div>
@@ -142,14 +142,14 @@
             <li><span>원가</span><b id="bd-cost">-14,500원</b></li>
             <li><span>배송비</span><b id="bd-ship">-3,000원</b></li>
           </ul>
-          <p class="mc-note">수수료 = 판매가 × 수수료율 (원 단위 반올림) · 마진율 = 실마진 ÷ 판매가 × 100. 실제 정산은 플랫폼 정책과 부가세에 따라 1원 안팎 차이가 날 수 있습니다.</p>
+          <p class="mc-note">수수료 = 판매가 × 수수료율 (원 단위 반올림) · 마진율 = 실마진 ÷ 판매가 × 100. 실제 정산은 플랫폼 정책과 부가세에 따라 달라질 수 있고, 고객이 낸 배송비에도 Npay 수수료가 붙어 100원 단위로 차이가 더 커질 수 있습니다. 즉시할인·광고비·반품 비용은 이 계산에 빠져 있습니다.</p>
         </section>
       </div>
 
       <div class="mc-below">
         <div class="mc-tip"><strong>수수료율은 어디서 확인하나요?</strong><span>스마트스토어 판매자센터의 정산 내역, 쿠팡 Wing의 정산서에서 내 상품에 적용된 실제 요율을 확인해 넣으시면 더 정확합니다.</span></div>
         <div class="mc-tip"><strong>실마진이 마이너스로 나오면?</strong><span>팔수록 손해인 상품입니다. 판매가를 올리거나, 원가를 낮추거나, 배송비·광고비를 점검해 보세요.</span></div>
-        <div class="mc-tip"><strong>여러 상품을 한 번에 보고 싶다면?</strong><span>JN 장부는 주문내역을 붙여 넣으면 상품별 실마진과 차트를 한 번에 보여 줍니다. JN 마진레이더는 정산 CSV를 올리면 적자 상품을 바로 알려 줍니다.</span></div>
+        <div class="mc-tip"><strong>여러 상품을 한 번에 보고 싶다면?</strong><span>JN 장부는 주문내역을 붙여 넣으면 상품별 실마진과 차트를 한 번에 보여 줍니다(엑셀 2016 이상·구글시트·맥 엑셀). JN 마진레이더는 정산 CSV를 올리면 적자 상품을 바로 알려 줍니다. <a class="inline-link" href="product.html?id=radar">JN 마진레이더 보기 →</a></span></div>
       </div>
 
       <section class="mc-cta" aria-labelledby="mc-cta-title">
@@ -167,7 +167,7 @@
       </section>
 
       <p class="mc-foot">
-        이 계산기는 입력한 숫자를 서버로 보내지 않고 이 브라우저 안에서만 계산합니다. 수수료율은 2026년 12월 기준 공시 요율(스마트스토어 Npay 일반 3.630% + 판매수수료 등)을 참고한 예시이며, 실제 적용 요율은 판매자센터에서 확인해 주세요. 이 계산기는 참고용이며 세무·회계 자문이 아닙니다.
+        이 계산기는 입력한 숫자를 서버로 보내지 않고 이 브라우저 안에서만 계산합니다. 수수료율은 2026년 12월 기준 공시 요율을 참고한 예시입니다 — 스마트스토어 일반 6.63% = Npay 수수료 일반 3.63% + 스마트스토어 판매수수료 3.0%(VAT 포함) / 마케팅 유입 4.63% = Npay 3.63% + 마케팅 링크 유입 1.0% / 쿠팡 8.58%는 카테고리 예시입니다. 실제 적용 요율은 판매자센터에서 확인해 주세요. 이 계산기는 참고용이며 세무·회계 자문이 아닙니다.
       </p>
     </div>
   </main>
@@ -188,8 +188,7 @@
       <div class="footer-top">
         <div class="footer-brand">
           <a class="brand" href="index.html" aria-label="BY joonoo 홈">
-            <img class="brand-mark" src="assets/logo-mark.png" alt="" width="34" height="34">
-            <span class="brand-name">BY joonoo</span>
+            <img class="brand-logo brand-logo--footer" src="assets/by-joonoo-wordmark-a.svg" alt="By JooNoo — AUTOMATION STUDIO" width="139" height="44">
           </a>
           <p>스마트스토어·쿠팡 셀러와 1인 사업자를 위한 업무 자동화 8종, JN. 무엇이 바뀌고 얼마가 드는지 먼저 확인하세요.</p>
         </div>
@@ -199,16 +198,17 @@
           <a href="guide.html">사용법·FAQ</a>
           <a href="margin-calculator.html">실마진 계산기</a>
           <a href="diagnostic.html">무료 1차 진단</a>
+          <a href="sitemap.html">사이트맵</a>
         </nav>
       </div>
       <div class="footer-legal">
-        <p><strong>운영</strong> BY joonoo · <strong>크몽 안전결제</strong> <a href="https://kmong.com/@byjoonoo" target="_blank" rel="noopener noreferrer">@BYJooNoo</a></p>
-        <p><strong>개인정보 처리 안내</strong> — 실마진 계산기 입력값은 서버로 전송·저장되지 않고 이 브라우저 안에서만 계산됩니다. 무료 1차 진단은 Google Forms로 접수되어 구글시트에 저장되며, 입력한 연락처·메모는 진단 회신 용도로만 사용하고 제3자에 공유하지 않습니다.</p>
+        <p><strong>운영</strong> BY joonoo · <strong>크몽 안전결제</strong> <a href="https://kmong.com/@byjoonoo" target="_blank" rel="noopener noreferrer">@BYJooNoo</a> · 개인(비사업자) 판매자로 세금계산서 발행은 불가합니다</p>
+        <p><strong>개인정보 처리 안내</strong> — 실마진 계산기 입력값은 서버로 전송·저장되지 않고 이 브라우저 안에서만 계산됩니다. 무료 1차 진단은 Google Forms로 접수되어 구글시트에 저장되며, 입력한 연락처·메모는 진단 회신 용도로만 사용하고 제3자에 공유하지 않습니다. 보관 기간은 상담 종료 후 1년(법령 의무 보존 제외)이며, 그 뒤 삭제합니다.</p>
       </div>
       <div class="footer-bottom">
         <span>© 2026 BY joonoo. All rights reserved.</span>
         <span class="footer-note">크몽 안전결제 · JN 8종 · 무료 1차 진단</span>
-        <span class="mono">운영 중 · v2.1.0</span>
+        <span class="mono">운영 중 · v2.2.0</span>
       </div>
     </div>
   </footer>

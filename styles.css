@@ -1,5 +1,5 @@
 /* ==========================================================================
-   BY joonoo — JN site v2.1.0 (minimal light design system)
+   BY joonoo — JN site v2.2.0 (minimal light design system)
    White / soft gray surface · deep navy ink · one restrained teal accent
    ========================================================================== */
 
@@ -141,8 +141,8 @@ ul, ol { margin: 0; }
 }
 
 .brand { display: inline-flex; align-items: center; gap: 10px; flex: none; }
-.brand-mark { width: 34px; height: 34px; border-radius: 9px; }
-.brand-name { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+.brand-logo { height: 44px; width: auto; display: block; }
+.brand-logo--footer { height: 40px; }
 
 .nav { display: flex; align-items: center; gap: 2px; }
 .nav-link {
@@ -364,6 +364,87 @@ ul, ol { margin: 0; }
 .mini-price strong { font-size: 16px; letter-spacing: -0.02em; }
 .mini-more { color: var(--teal-dark); font-size: 13.5px; font-weight: 700; white-space: nowrap; }
 .mini-card:hover .mini-more { color: var(--teal); }
+
+/* ---------- Home problem guide (3 paths · v2.2.0) ---------- */
+.guide3-section { padding-top: clamp(8px, 1.5vw, 18px); }
+.guide3-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.guide3-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  transition: transform .2s, box-shadow .2s, border-color .2s;
+}
+.guide3-card:hover { transform: translateY(-3px); border-color: var(--line-strong); box-shadow: var(--shadow); }
+.guide3-tag { color: var(--teal-dark); font-size: 13px; font-weight: 700; letter-spacing: -0.01em; }
+.guide3-card h3 { margin: 0; font-size: 22px; letter-spacing: -0.03em; }
+.guide3-outcome { flex: 1; margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.65; }
+.guide3-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.guide3-price { font-size: 15px; font-weight: 700; }
+.guide3-more { color: var(--teal-dark); font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+.guide3-ext { margin-top: 20px; padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-soft); }
+.guide3-ext-title { margin: 0 0 10px; color: var(--ink-2); font-size: 13.5px; font-weight: 700; }
+.guide3-ext-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.guide3-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.guide3-chip strong { color: var(--ink); font-size: 13.5px; white-space: nowrap; }
+.guide3-chip span { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.guide3-chip:hover { border-color: var(--line-strong); color: var(--ink); }
+.guide3-note, .price-basis { margin: 14px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+.price-basis strong { color: var(--ink-2); }
+
+/* ---------- Solutions quick links (static 8 links · v2.2.0) ---------- */
+.quick-links { margin-top: 24px; padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.quick-links-title { margin: 0 0 10px; color: var(--ink-2); font-size: 13.5px; font-weight: 700; }
+.quick-links-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.quick-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  font-size: 13px;
+  color: var(--ink);
+}
+.quick-link span { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.quick-link:hover { border-color: var(--line-strong); background: #fff; }
+
+/* ---------- Product scope (include / exclude · v2.2.0) ---------- */
+.scope-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.scope-box { padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.scope-box h3 { margin: 0 0 12px; font-size: 17px; letter-spacing: -0.02em; }
+.scope-box ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.scope-box li { display: flex; gap: 8px; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+.scope-box li::before { content: "✓"; color: var(--teal-dark); font-weight: 700; flex: none; }
+.scope-box--out { background: var(--bg-soft); }
+.scope-box--out li::before { content: "–"; color: var(--muted); }
+.scope-note { margin: 14px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+
+/* ---------- HTML sitemap page (v2.2.0) ---------- */
+.sitemap-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.sitemap-card { padding: 24px 26px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.sitemap-card h2 { margin: 0 0 12px; font-size: 20px; letter-spacing: -0.025em; }
+.sitemap-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sitemap-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.sitemap-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.sitemap-list a { color: var(--teal-dark); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; white-space: nowrap; }
+.sitemap-list a:hover { color: var(--teal); }
+.sitemap-list span { color: var(--muted); font-size: 12.5px; text-align: right; }
+.trade-note { margin-top: 16px; }
 
 /* ---------- Free tools (2 cards) ---------- */
 .tool-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
@@ -1023,6 +1104,7 @@ html.has-io .reveal.in { opacity: 1; transform: none; }
   .assure-grid { grid-template-columns: 1fr; }
   .beginner-grid { grid-template-columns: 1fr; }
   .mc-below { grid-template-columns: 1fr; }
+  .guide3-grid, .scope-grid, .sitemap-grid { grid-template-columns: 1fr; }
 
   .compare-wrap { border: 0; background: transparent; overflow: visible; }
   .compare-table { min-width: 0; display: block; }
@@ -1051,8 +1133,8 @@ html.has-io .reveal.in { opacity: 1; transform: none; }
 @media (max-width: 640px) {
   .container { width: calc(100% - 36px); }
   .header-inner { min-height: 62px; }
-  .brand-mark { width: 30px; height: 30px; }
-  .brand-name { font-size: 16px; }
+  .brand-logo { height: 40px; }
+  .brand-logo--footer { height: 36px; }
   .mobile-menu.is-open { padding: 8px 18px 18px; }
 
   .hero { padding-top: 40px; }
@@ -1091,4 +1173,11 @@ html.has-io .reveal.in { opacity: 1; transform: none; }
   .check-list { gap: 10px; }
   .promises .promise { padding: 20px; }
   .tier-card, .step-card, .process-card, .beginner-card, .use-card, .assure-card { padding: 22px; }
+  .guide3-card, .scope-box { padding: 22px; }
+  .guide3-ext, .quick-links { padding: 18px; }
+  .guide3-chip { white-space: normal; }
+  .guide3-chip span { white-space: normal; }
+  .sitemap-card { padding: 20px; }
+  .sitemap-list li { flex-wrap: wrap; gap: 2px 10px; }
+  .sitemap-list span { text-align: left; }
 }
