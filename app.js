@@ -1,4 +1,4 @@
-/* BY joonoo — JN site v2.1.0 local interactions (no network, no storage) */
+/* BY joonoo — JN site v2.2.2 local interactions (no network, no storage) */
 (function () {
   'use strict';
 
@@ -269,9 +269,13 @@
     if (POLICY.priceBasis) tierNotes += '<p class="tier-note"><strong>가격 기준</strong> — ' + esc(POLICY.priceBasis) + '</p>';
 
     var scopeSection = '';
-    if (Array.isArray(POLICY.scopeInclude) && Array.isArray(POLICY.scopeExclude)) {
-      var scopeInc = POLICY.scopeInclude.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
-      var scopeExc = POLICY.scopeExclude.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+    var isCare = item.id === 'care';
+    var isSuite = item.id === 'suite';
+    var scopeIncList = isCare ? POLICY.scopeIncludeCare : (isSuite ? POLICY.scopeIncludeSuite : POLICY.scopeInclude);
+    var scopeExcList = isCare ? POLICY.scopeExcludeCare : POLICY.scopeExclude;
+    if (Array.isArray(scopeIncList) && Array.isArray(scopeExcList)) {
+      var scopeInc = scopeIncList.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+      var scopeExc = scopeExcList.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
       var scopeNotes = [POLICY.supportNote, POLICY.taxNote, POLICY.privacyRetention ? '개인정보 보관: ' + POLICY.privacyRetention : ''].filter(Boolean).map(esc).join(' · ');
       scopeSection = '<section class="product-block" aria-labelledby="sec-scope">' +
         '<div class="product-block-head"><p class="eyebrow">Scope</p><h2 id="sec-scope">포함 / 포함되지 않음</h2></div>' +
@@ -281,6 +285,15 @@
         '</div>' +
         (scopeNotes ? '<p class="scope-note">' + scopeNotes + '</p>' : '') +
       '</section>';
+    }
+
+    var warrantyMeta = '';
+    if (isCare) {
+      warrantyMeta = '<p class="product-meta product-meta--warranty"><strong>이용 방식</strong> · 월 구독 상품(1개월 이용권 · 약정 없음) · 납품 후 무상 보완(단품 14일·JN 스위트 30일)과는 별개</p>';
+    } else if (isSuite) {
+      warrantyMeta = '<p class="product-meta product-meta--warranty"><strong>무상 보완</strong> · ' + esc((POLICY.warranty && POLICY.warranty.suite) || '납품 후 30일 동일 오류 무상 수정') + ' (통합형 JN 스위트) · ' + esc((POLICY.warranty && POLICY.warranty.boundary) || '신규 기능 추가·문구/디자인 변경은 별도 견적 또는 JN 케어 월 구독으로 안내') + '</p>';
+    } else {
+      warrantyMeta = '<p class="product-meta product-meta--warranty"><strong>무상 보완</strong> · ' + esc((POLICY.warranty && POLICY.warranty.single) || '납품 후 14일 동일 오류 무상 수정') + ' (단품 JN 6종 · 확정 범위 내 추가 비용 0원) · ' + esc((POLICY.warranty && POLICY.warranty.boundary) || '신규 기능 추가·문구/디자인 변경은 별도 견적 또는 JN 케어 월 구독으로 안내') + '</p>';
     }
 
     var steps = (item.steps || []).map(function (s, i) {
@@ -326,6 +339,7 @@
           '<div class="product-actions">' + primaryCta + secondaryCta + '</div>' +
           reviewNote +
           '<p class="product-meta"><strong>동봉 가이드</strong> · ' + esc(item.guide || '') + '</p>' +
+          warrantyMeta +
         '</div>' +
         '<div class="product-media">' + media + '</div>' +
       '</section>' +
