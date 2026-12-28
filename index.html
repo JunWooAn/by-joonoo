@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="only light">
+  <meta name="color-scheme" content="light dark">
   <title>BY joonoo — 스마트스토어 정산·주문·문의 업무 자동화 JN 8종</title>
   <meta name="description" content="BY joonoo — 스마트스토어·쿠팡 셀러와 1인 사업자를 위한 JN 업무 자동화 8종. 주문·정산은 JN 장부(35,000원~), 정산 취합은 JN 오토주문(149,000원~), 문의는 JN 오토문의(119,000원~). 무료 실마진 계산기와 무료 1차 진단으로 먼저 확인하세요.">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b131d">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/jn-symbol-32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/jn-symbol-64.png">
   <link rel="icon" type="image/svg+xml" href="assets/jn-symbol.svg">
@@ -132,7 +133,10 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="index.html" aria-label="BY joonoo 홈">
-        <img class="brand-logo" src="assets/by-joonoo-wordmark-a.svg" alt="By JooNoo — AUTOMATION STUDIO" width="139" height="44">
+        <picture>
+          <source srcset="assets/by-joonoo-wordmark-a-dark.svg" media="(prefers-color-scheme: dark)">
+          <img class="brand-logo" src="assets/by-joonoo-wordmark-a.svg" alt="By JooNoo — AUTOMATION STUDIO" width="139" height="44">
+        </picture>
       </a>
       <nav class="nav" aria-label="주요 메뉴">
         <a class="nav-link" href="index.html" aria-current="page">홈</a>
@@ -328,7 +332,10 @@
       <div class="footer-top">
         <div class="footer-brand">
           <a class="brand" href="index.html" aria-label="BY joonoo 홈">
-            <img class="brand-logo brand-logo--footer" src="assets/by-joonoo-wordmark-a.svg" alt="By JooNoo — AUTOMATION STUDIO" width="139" height="44">
+            <picture>
+              <source srcset="assets/by-joonoo-wordmark-a-dark.svg" media="(prefers-color-scheme: dark)">
+              <img class="brand-logo brand-logo--footer" src="assets/by-joonoo-wordmark-a.svg" alt="By JooNoo — AUTOMATION STUDIO" width="139" height="44">
+            </picture>
           </a>
           <p>스마트스토어·쿠팡 셀러와 1인 사업자를 위한 업무 자동화 8종, JN. 무엇이 바뀌고 얼마가 드는지 먼저 확인하세요.</p>
         </div>
@@ -348,7 +355,7 @@
       <div class="footer-bottom">
         <span>© 2026 BY joonoo. All rights reserved.</span>
         <span class="footer-note">크몽 안전결제 · JN 8종 · 무료 1차 진단</span>
-        <span class="mono">운영 중 · v2.2.0</span>
+        <span class="mono">운영 중 · v2.2.1</span>
       </div>
     </div>
   </footer>
