@@ -1,4 +1,4 @@
-/* BY joonoo — JN site v2.0.0 local interactions (no network, no storage) */
+/* BY joonoo — JN site v2.1.0 local interactions (no network, no storage) */
 (function () {
   'use strict';
 
@@ -19,8 +19,8 @@
 
   var STATUS_META = {
     live: { label: '판매중', cls: 'status--live' },
-    review: { label: '크몽 심사 중', cls: 'status--review' },
-    ready: { label: '출시 준비', cls: 'status--ready' }
+    review: { label: '크몽 승인 대기 중', cls: 'status--review' },
+    ready: { label: '크몽 승인 대기 중', cls: 'status--review' }
   };
 
   function statusPill(item) {
@@ -101,8 +101,10 @@
       actions += '<a class="btn btn-ghost btn-sm" href="' + esc(inquiryHref(item)) + '" aria-label="' + esc(item.name) + ' — 사전 문의">사전 문의 ' + ARROW + '</a>';
     }
     var note = '';
-    if (item.status === 'review' && item.kmongNo) {
-      note = '<p class="p-card-note">크몽 심사 중 · 서비스 번호 #' + esc(item.kmongNo) + '</p>';
+    if (item.status === 'review') {
+      note = '<p class="p-card-note">크몽 승인 대기 중 — 영업일 7일 내 심사 결과 · 승인 전에는 사전 문의로 안내드립니다</p>';
+    } else if (item.status === 'live' && item.priceNote) {
+      note = '<p class="p-card-note">' + esc(item.priceNote) + '</p>';
     }
     return '<article class="p-card" data-id="' + esc(item.id) + '" data-category="' + esc(item.category) + '">' +
       media +
@@ -121,9 +123,6 @@
     var buy = statusPill(item);
     if (item.status === 'live' && item.kmongUrl) {
       buy += '<a class="link" href="' + esc(item.kmongUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(item.name) + ' — 크몽 안전결제 바로가기 (새 탭)">크몽 안전결제 <span aria-hidden="true">↗</span></a>';
-    } else if (item.status === 'review') {
-      buy += '<a class="link" href="' + esc(inquiryHref(item)) + '">사전 문의 ' + ARROW + '</a>' +
-        (item.kmongNo ? '<span class="ct-kind">서비스 번호 #' + esc(item.kmongNo) + '</span>' : '');
     } else {
       buy += '<a class="link" href="' + esc(inquiryHref(item)) + '">사전 문의 ' + ARROW + '</a>';
     }
@@ -241,7 +240,7 @@
       primaryCta = '<a class="btn btn-primary btn-lg" href="' + esc(item.kmongUrl) + '" target="_blank" rel="noopener noreferrer" data-kmong aria-label="' + title + ' — 크몽 안전결제 바로가기 (새 탭)">크몽 안전결제 바로가기 <span aria-hidden="true">↗</span></a>';
       secondaryCta = '<a class="btn btn-ghost btn-lg" href="' + esc(inquiryHref(item)) + '">무료 1차 진단</a>';
     } else {
-      primaryCta = '<a class="btn btn-primary btn-lg" href="' + esc(inquiryHref(item)) + '">사전 문의 · 출시 알림 받기 ' + ARROW + '</a>';
+      primaryCta = '<a class="btn btn-primary btn-lg" href="' + esc(inquiryHref(item)) + '">사전 문의 · 승인 알림 받기 ' + ARROW + '</a>';
       secondaryCta = '<a class="btn btn-ghost btn-lg" href="' + esc(inquiryHref(item)) + '">무료 1차 진단</a>';
     }
 
@@ -279,7 +278,7 @@
     if (review) {
       reviewNote = '<p class="review-note">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>' +
-        '<span>크몽 심사 중입니다 · 서비스 번호 <strong>#' + esc(item.kmongNo) + '</strong>. 승인이 나면 이 페이지에 크몽 안전결제 버튼이 열립니다. 그 전에는 사전 문의로 먼저 안내드립니다.</span>' +
+        '<span>크몽 승인을 기다리고 있습니다. 승인 전에는 무료 1차 진단으로 먼저 상담을 받아 보시고, 승인되면 입력하신 연락처로 알려 드립니다.</span>' +
       '</p>';
     }
 

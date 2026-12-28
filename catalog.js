@@ -1,5 +1,5 @@
 /* ==========================================================================
-   BY joonoo — JN 정예 8종 카탈로그 (v2.0.0 · 단일 데이터 소스)
+   BY joonoo — JN 정예 8종 카탈로그 (v2.1.0 · 단일 데이터 소스)
    --------------------------------------------------------------------------
    이 파일 하나만 고치면 홈(index.html) · 제품·가격(solutions.html) ·
    제품 상세(product.html?id=...) · 사용법·FAQ(guide.html)가
@@ -12,8 +12,7 @@
    - kind          : 한 줄 분류 (예: '정산·장부')
    - category      : 필터 키 ('ledger' | 'inquiry' | 'web' | 'care' | 'suite')
    - type          : 제품 유형 (예: '엑셀 템플릿')
-   - status        : 'live' 판매중 (kmongUrl 필수) / 'review' 크몽 심사 중 / 'ready' 출시 준비 완료
-   - kmongNo       : 크몽 서비스 번호 (문자열)
+   - status        : 'live' 판매중 (kmongUrl 필수) / 'review' 크몽 승인 대기 중 (kmongUrl 없음 · 사전 문의)
    - kmongUrl      : 판매중 제품의 크몽 안전결제 URL (live 일 때만)
    - subtitle      : 1~2문장 설명
    - audience      : 이런 분께
@@ -49,7 +48,6 @@ window.JN_CATALOG = [
     category: 'ledger',
     type: '엑셀 템플릿',
     status: 'live',
-    kmongNo: '960666',
     kmongUrl: 'https://kmong.com/gig/960666',
     subtitle: '주문내역을 붙여 넣으면 수수료·배송비·매입원가·실마진·월별 손익까지 한 파일에서 자동 계산하는 2027 스마트스토어·쿠팡 셀러 장부',
     audience: '스마트스토어·쿠팡 1인 셀러 · 엑셀로 정산과 마진을 직접 관리하고 싶은 분',
@@ -95,7 +93,6 @@ window.JN_CATALOG = [
     category: 'ledger',
     type: '주문·정산 자동화 세팅',
     status: 'live',
-    kmongNo: '974197',
     kmongUrl: 'https://kmong.com/gig/974197',
     subtitle: '주문·정산 파일을 구글시트로 자동 적재하고, 문의 분류·답장 초안까지 한 흐름으로 정리하는 세팅',
     audience: '매주 정산 파일을 손으로 옮기는 1인·소규모 셀러와 운영 담당자',
@@ -113,7 +110,7 @@ window.JN_CATALOG = [
       { label: 'PREMIUM', price: '390,000원', meta: '10일 · 수정 3회' }
     ],
     priceFrom: '149,000원~',
-    priceNote: 'STANDARD 149,000원부터 · 외부 도구 구독료(Make·AI API 등)는 고객 계정 기준 별도 안내',
+    priceNote: '런칭가 · 2027-01-05부터 정가 199,000 / 329,000 / 490,000원 · 외부 도구 구독료(Make·AI API 등)는 고객 계정 기준 별도 안내',
     steps: [
       { t: '사전 체크·설문 답하기', d: '사전 체크 3문항(연동할 채널·자료 받는 방법 등)과 사전 설문 5문항(채널 수, 보고 싶은 칸, 빼고 싶은 단어, 초안 말투)에 답합니다.' },
       { t: '안내 링크에서 ‘허용’ 누르기', d: '내 구글 계정과 자동화 도구(Make 또는 n8n)를 내 계정으로 연결합니다. 비밀번호는 보내지 않습니다.' },
@@ -140,7 +137,6 @@ window.JN_CATALOG = [
     category: 'inquiry',
     type: '문의·답장 초안 자동화 세팅',
     status: 'live',
-    kmongNo: '974276',
     kmongUrl: 'https://kmong.com/gig/974276',
     subtitle: '폼·메일 문의를 4개 유형으로 분류하고, 한 줄 요약과 AI 답장 초안을 구글시트 ‘검토대기’에 정리',
     audience: '학원·필라테스·청소·수리 견적·1인 사업자 — 문의를 하나씩 읽고 답장 쓰느라 시간이 드는 분',
@@ -158,7 +154,7 @@ window.JN_CATALOG = [
       { label: 'PREMIUM', price: '249,000원', meta: '6일 · 수정 3회' }
     ],
     priceFrom: '119,000원~',
-    priceNote: 'STANDARD 119,000원부터 · 외부 도구 구독료(Make·AI API 등)는 고객 계정 기준 별도 안내',
+    priceNote: '런칭가 · 2027-01-05부터 정가 149,000 / 249,000 / 329,000원 · 외부 도구 구독료(Make·AI API 등)는 고객 계정 기준 별도 안내',
     steps: [
       { t: '사전 체크·설문 답하기', d: '사전 체크 3문항(문의가 들어오는 곳 등)과 사전 설문 5문항(폼·메일 주소, 자주 오는 유형, 긴급 단어, 초안 말투)에 답합니다.' },
       { t: '안내 링크에서 ‘허용’ 누르기', d: '내 구글 계정과 자동화 도구(Make 또는 n8n)를 내 계정으로 연결합니다. 비밀번호는 보내지 않습니다.' },
@@ -185,7 +181,6 @@ window.JN_CATALOG = [
     category: 'ledger',
     type: '웹앱 · 적자 경고등',
     status: 'review',
-    kmongNo: '998326',
     kmongUrl: null,
     subtitle: '정산 CSV를 끌어다 놓으면 팔수록 적자인 상품·정산 누락·이번 달 실순이익을 3개의 경고등으로 보여 주는 셀러 마진 웹앱',
     audience: '주문 100건 이상 셀러 · 엑셀 수식보다 “올리면 결과”를 원하는 분',
@@ -216,7 +211,7 @@ window.JN_CATALOG = [
     caption: '「이번 달 먼저 볼 3개」 + 「얼마에 팔면 남나」 시뮬레이터 (가상 샘플 데이터)',
     demoBadge: '가상 샘플 데이터',
     inquiryTask: '정산·마진 정리',
-    inquiryNote: '사전 문의: JN 마진레이더 (크몽 심사 중 · 서비스 번호 998326)'
+    inquiryNote: '사전 문의: JN 마진레이더'
   },
   {
     id: 'bot',
@@ -225,8 +220,7 @@ window.JN_CATALOG = [
     kind: '문의·응대',
     category: 'inquiry',
     type: '카톡·웹 AI 미니봇',
-    status: 'ready',
-    kmongNo: null,
+    status: 'review',
     kmongUrl: null,
     subtitle: '자주 묻는 질문은 버튼으로 1초에 답하고, 복잡한 문의만 AI 초안·구글시트 ‘검토대기’로 접수',
     audience: '하루 문의 10~100건 — 학원·미용실·펜션·카페·소규모 셀러',
@@ -257,7 +251,7 @@ window.JN_CATALOG = [
     caption: '왼쪽 손님 채팅 · 오른쪽 사장님 통합 허브 시트 (가상 매장 샘플 데이터)',
     demoBadge: '가상 샘플 데이터',
     inquiryTask: '문의·메일 정리',
-    inquiryNote: '사전 문의: JN 미니봇 (출시 준비 완료)'
+    inquiryNote: '사전 문의: JN 미니봇'
   },
   {
     id: 'showroom',
@@ -266,8 +260,7 @@ window.JN_CATALOG = [
     kind: '웹·랜딩',
     category: 'web',
     type: '원페이지 문의·예약 랜딩',
-    status: 'ready',
-    kmongNo: null,
+    status: 'review',
     kmongUrl: null,
     subtitle: '모바일 최적화 원페이지 랜딩을 무료 HTTPS 주소로 열어 드리고, 문의·예약은 구글시트에 자동 저장',
     audience: '동네 학원·1인 매장·강사·컨설턴트 — 홈페이지가 없거나 월 빌더 요금이 부담스러운 분',
@@ -307,8 +300,7 @@ window.JN_CATALOG = [
     kind: '구독·관리',
     category: 'care',
     type: '월간 점검·유지보수 구독',
-    status: 'ready',
-    kmongNo: null,
+    status: 'review',
     kmongUrl: null,
     subtitle: '만들어 둔 시트·자동화·봇·랜딩을 매달 10항목으로 미리 점검하고, 소소한 변경까지 반영하는 1개월 이용권',
     audience: 'JN 제품을 쓰는 1인 사장님·셀러 — 만들어 둔 자동화를 관리할 사람이 없는 분',
@@ -349,8 +341,7 @@ window.JN_CATALOG = [
     kind: '패키지',
     category: 'suite',
     type: '올인원 통합 허브',
-    status: 'ready',
-    kmongNo: null,
+    status: 'review',
     kmongUrl: null,
     subtitle: '랜딩·문의·카톡 봇·정산 자동화·적자 경고등·월간 점검을 하나로 묶은 JN 통합 패키지',
     audience: '업체 3~4곳에 따로 맡기다 포기한 1인 브랜드·셀러 — 한 번에 끝내고 싶은 대표·사장님',
