@@ -1,4 +1,4 @@
-/* BY joonoo — JN site v2.2.2 local interactions (no network, no storage) */
+/* BY joonoo — JN site v2.2.3 local interactions (no network, no storage) */
 (function () {
   'use strict';
 
@@ -19,13 +19,11 @@
   var POLICY = window.JN_POLICY || {};
 
   var STATUS_META = {
-    live: { label: '판매중', cls: 'status--live' },
-    review: { label: '크몽 승인 대기 중', cls: 'status--review' },
-    ready: { label: '크몽 승인 대기 중', cls: 'status--review' }
+    live: { label: '판매중', cls: 'status--live' }
   };
 
   function statusPill(item) {
-    var m = STATUS_META[item.status] || STATUS_META.ready;
+    var m = STATUS_META[item.status] || STATUS_META.live;
     return '<span class="status ' + m.cls + '">' + m.label + '</span>';
   }
   function productHref(item) { return 'product.html?id=' + encodeURIComponent(item.id); }
@@ -99,12 +97,10 @@
     if (item.status === 'live' && item.kmongUrl) {
       actions += '<a class="btn btn-ghost btn-sm" href="' + esc(item.kmongUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(item.name) + ' — 크몽 안전결제 바로가기 (새 탭)">크몽 안전결제 <span aria-hidden="true">↗</span></a>';
     } else {
-      actions += '<a class="btn btn-ghost btn-sm" href="' + esc(inquiryHref(item)) + '" aria-label="' + esc(item.name) + ' — 사전 문의">사전 문의 ' + ARROW + '</a>';
+      actions += '<a class="btn btn-ghost btn-sm" href="' + esc(inquiryHref(item)) + '" aria-label="' + esc(item.name) + ' — 무료 1차 진단 문의">무료 1차 진단 ' + ARROW + '</a>';
     }
     var note = '';
-    if (item.status === 'review') {
-      note = '<p class="p-card-note">크몽 승인 대기 중 — 영업일 7일 내 심사 결과 · 승인 전에는 사전 문의로 안내드립니다</p>';
-    } else if (item.status === 'live' && item.priceNote) {
+    if (item.status === 'live' && item.priceNote) {
       note = '<p class="p-card-note">' + esc(item.priceNote) + '</p>';
     }
     return '<article class="p-card" data-id="' + esc(item.id) + '" data-category="' + esc(item.category) + '">' +
@@ -125,7 +121,7 @@
     if (item.status === 'live' && item.kmongUrl) {
       buy += '<a class="link" href="' + esc(item.kmongUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(item.name) + ' — 크몽 안전결제 바로가기 (새 탭)">크몽 안전결제 <span aria-hidden="true">↗</span></a>';
     } else {
-      buy += '<a class="link" href="' + esc(inquiryHref(item)) + '">사전 문의 ' + ARROW + '</a>';
+      buy += '<a class="link" href="' + esc(inquiryHref(item)) + '">무료 1차 진단 ' + ARROW + '</a>';
     }
     return '<tr data-id="' + esc(item.id) + '" data-category="' + esc(item.category) + '">' +
       '<td data-label="제품"><div><a class="ct-name" href="' + productHref(item) + '">' + esc(item.name) + '</a><span class="ct-kind">' + esc(item.kind || '') + ' · ' + esc(item.type || '') + '</span></div></td>' +
@@ -235,14 +231,13 @@
   function renderProduct(item) {
     var title = esc(item.name);
     var live = item.status === 'live' && item.kmongUrl;
-    var review = item.status === 'review';
     var primaryCta, secondaryCta;
     if (live) {
       primaryCta = '<a class="btn btn-primary btn-lg" href="' + esc(item.kmongUrl) + '" target="_blank" rel="noopener noreferrer" data-kmong aria-label="' + title + ' — 크몽 안전결제 바로가기 (새 탭)">크몽 안전결제 바로가기 <span aria-hidden="true">↗</span></a>';
       secondaryCta = '<a class="btn btn-ghost btn-lg" href="' + esc(inquiryHref(item)) + '">무료 1차 진단</a>';
     } else {
-      primaryCta = '<a class="btn btn-primary btn-lg" href="' + esc(inquiryHref(item)) + '">사전 문의 · 승인 알림 받기 ' + ARROW + '</a>';
-      secondaryCta = '<a class="btn btn-ghost btn-lg" href="' + esc(inquiryHref(item)) + '">무료 1차 진단</a>';
+      primaryCta = '<a class="btn btn-primary btn-lg" href="' + esc(inquiryHref(item)) + '">무료 1차 진단으로 문의하기 ' + ARROW + '</a>';
+      secondaryCta = '<a class="btn btn-ghost btn-lg" href="solutions.html">JN 8종 보기 ' + ARROW + '</a>';
     }
 
     var media = windowFrame(item);
@@ -287,13 +282,16 @@
       '</section>';
     }
 
+    var warrantyFull = (POLICY.warranty && POLICY.warranty.full) || '단품 6종(장부·오토주문·오토문의·마진레이더·미니봇·쇼룸) 14일 · 통합형 JN 스위트 30일 · 월 구독 JN 케어 30일 이용권';
+    var warrantyExclude = (POLICY.warranty && POLICY.warranty.exclude) || '무상 보완 제외: 플랫폼 양식 변경 · 새 채널 추가 · 고객 파일 형식 변경 · 수정 횟수 초과(별도 견적) · 신규 기능 추가·문구/디자인 변경(별도 견적 또는 JN 케어 월 구독)';
+    var warrantyBoundary = (POLICY.warranty && POLICY.warranty.boundary) || warrantyExclude;
     var warrantyMeta = '';
     if (isCare) {
-      warrantyMeta = '<p class="product-meta product-meta--warranty"><strong>이용 방식</strong> · 월 구독 상품(1개월 이용권 · 약정 없음) · 납품 후 무상 보완(단품 14일·JN 스위트 30일)과는 별개</p>';
+      warrantyMeta = '<p class="product-meta product-meta--warranty"><strong>이용 방식</strong> · 월 구독 상품(1개월 이용권 · 약정 없음) · 8종 무상 보완 기준: ' + esc(warrantyFull) + ' · JN 케어는 무상 보완 기간과 별개 · ' + esc(warrantyBoundary) + '</p>';
     } else if (isSuite) {
-      warrantyMeta = '<p class="product-meta product-meta--warranty"><strong>무상 보완</strong> · ' + esc((POLICY.warranty && POLICY.warranty.suite) || '납품 후 30일 동일 오류 무상 수정') + ' (통합형 JN 스위트) · ' + esc((POLICY.warranty && POLICY.warranty.boundary) || '신규 기능 추가·문구/디자인 변경은 별도 견적 또는 JN 케어 월 구독으로 안내') + '</p>';
+      warrantyMeta = '<p class="product-meta product-meta--warranty"><strong>무상 보완</strong> · ' + esc((POLICY.warranty && POLICY.warranty.suite) || '납품 후 30일 동일 오류 무상 수정') + ' (통합형 JN 스위트) · 8종 기준: ' + esc(warrantyFull) + ' · ' + esc(warrantyBoundary) + '</p>';
     } else {
-      warrantyMeta = '<p class="product-meta product-meta--warranty"><strong>무상 보완</strong> · ' + esc((POLICY.warranty && POLICY.warranty.single) || '납품 후 14일 동일 오류 무상 수정') + ' (단품 JN 6종 · 확정 범위 내 추가 비용 0원) · ' + esc((POLICY.warranty && POLICY.warranty.boundary) || '신규 기능 추가·문구/디자인 변경은 별도 견적 또는 JN 케어 월 구독으로 안내') + '</p>';
+      warrantyMeta = '<p class="product-meta product-meta--warranty"><strong>무상 보완</strong> · ' + esc((POLICY.warranty && POLICY.warranty.single) || '납품 후 14일 동일 오류 무상 수정') + ' (단품 6종 · 확정 범위 내 추가 비용 0원) · 8종 기준: ' + esc(warrantyFull) + ' · ' + esc(warrantyBoundary) + '</p>';
     }
 
     var steps = (item.steps || []).map(function (s, i) {
@@ -304,12 +302,18 @@
       '</div>';
     }).join('');
 
-    var reviewNote = '';
-    if (review) {
-      reviewNote = '<p class="review-note">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>' +
-        '<span>크몽 승인을 기다리고 있습니다. 승인 전에는 무료 1차 진단으로 먼저 상담을 받아 보시고, 승인되면 입력하신 연락처로 알려 드립니다.</span>' +
-      '</p>';
+    var baSection = '';
+    if (item.beforeAfter) {
+      baSection = '<section class="product-block product-block--ba" aria-labelledby="sec-ba">' +
+        '<div class="product-block-head"><p class="eyebrow">Before / After</p><h2 id="sec-ba">전후 비교 시연</h2></div>' +
+        '<figure class="ba-figure">' +
+          '<button type="button" class="shot-btn" data-lightbox data-src="' + esc(item.beforeAfter) + '" data-caption="' + esc(item.beforeAfterCaption || (item.name + ' 전후 비교 시연')) + '" data-alt="' + esc(item.beforeAfterAlt || item.name) + '" aria-label="' + title + ' 전후 비교 시연 이미지 크게 보기">' +
+            '<img src="' + esc(item.beforeAfter) + '" width="1280" height="720" loading="lazy" decoding="async" alt="' + esc(item.beforeAfterAlt || item.name) + '">' +
+            '<span class="shot-btn-label" aria-hidden="true">크게 보기 ↗</span>' +
+          '</button>' +
+          (item.beforeAfterCaption ? '<figcaption class="shot-caption">' + esc(item.beforeAfterCaption) + '</figcaption>' : '') +
+        '</figure>' +
+      '</section>';
     }
 
     var demoCopy = item.demoVideoUrl
@@ -337,12 +341,13 @@
           '<p class="product-sub">' + esc(item.subtitle) + '</p>' +
           '<div class="product-price-line"><span>시작가</span><strong>' + esc(item.priceFrom) + '</strong><span>· 3단 구성</span></div>' +
           '<div class="product-actions">' + primaryCta + secondaryCta + '</div>' +
-          reviewNote +
           '<p class="product-meta"><strong>동봉 가이드</strong> · ' + esc(item.guide || '') + '</p>' +
           warrantyMeta +
         '</div>' +
         '<div class="product-media">' + media + '</div>' +
       '</section>' +
+
+      baSection +
 
       '<section class="product-block" aria-labelledby="sec-benefit">' +
         '<div class="product-block-head"><p class="eyebrow">Benefits</p><h2 id="sec-benefit">핵심 혜택</h2></div>' +

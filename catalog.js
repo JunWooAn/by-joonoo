@@ -1,5 +1,5 @@
 /* ==========================================================================
-   BY joonoo — JN 정예 8종 카탈로그 (v2.2.2 · 단일 데이터 소스)
+   BY joonoo — JN 정예 8종 카탈로그 (v2.2.3 · 단일 데이터 소스)
    --------------------------------------------------------------------------
    이 파일 하나만 고치면 홈(index.html) · 제품·가격(solutions.html) ·
    제품 상세(product.html?id=...) · 사용법·FAQ(guide.html)가
@@ -12,12 +12,13 @@
    - kind          : 한 줄 분류 (예: '정산·장부')
    - category      : 필터 키 ('ledger' | 'inquiry' | 'web' | 'care' | 'suite')
    - type          : 제품 유형 (예: '엑셀 템플릿')
-   - status        : 'live' 판매중 (kmongUrl 필수) / 'review' 크몽 승인 대기 중 (kmongUrl 없음 · 사전 문의)
+   - status        : 'live' 판매중 (kmongUrl 필수) — v2.2.3 기준 JN 8종 전부 판매중
    - kmongUrl      : 판매중 제품의 크몽 안전결제 URL (live 일 때만)
+   - beforeAfter / beforeAfterAlt / beforeAfterCaption : 최신 Before/After 16:9 시연 이미지 (1280×720)
    - subtitle      : 1~2문장 설명
    - audience      : 이런 분께
    - outcome       : 이렇게 바뀝니다
-   - warrantyDays  : 납품 후 동일 오류 무상 수정 기간(일) — 단품 JN 6종 14 · 통합형 JN 스위트 30 · JN 케어는 null(월 구독)
+   - warrantyDays  : 납품 후 동일 오류 무상 수정 기간(일) — 단품 6종 14 · 통합형 JN 스위트 30 · JN 케어는 null(월 구독 30일 이용권)
    - features[]    : 핵심 혜택 (3~4개)
    - guide         : 동봉 가이드 표기
    - tiers[]       : 3단 가격 { label, price, meta }
@@ -27,8 +28,8 @@
    - steps[]       : 3단계 사용법 { t, d }
    - image / imageWidth / imageHeight / imageAlt / windowUrl / caption / demoBadge
    - demoVideoUrl / demoVideoLabel / demoVideoDur   (공개된 작동 영상만)
-   - inquiryTask   : 사전 문의 시 무료 진단 Q1 선택값
-   - inquiryNote   : 사전 문의 시 무료 진단 Q4 메모
+   - inquiryTask   : 무료 1차 진단 Q1 선택값
+   - inquiryNote   : 무료 1차 진단 Q4 메모
    ========================================================================== */
 
 window.JN_CATEGORIES = [
@@ -40,11 +41,13 @@ window.JN_CATEGORIES = [
   { key: 'suite', label: '패키지' }
 ];
 
-/* v2.2.2 — 전 페이지·상품 상세 공통 정책 문구 (단일 소스)
+/* v2.2.3 — 전 페이지·상품 상세 공통 정책 문구 (단일 소스)
    priceBasis: 가격 `~` 기준 · scope: 포함/포함되지 않음 · privacyRetention: 개인정보 보관 기간
-   supportNote: 지원 환경(맥 엑셀 포함) · taxNote: 비사업자 세금계산서 발행 불가
-   warranty: 무상 보완 기준 — 단품 JN 6종 납품 후 14일 / 통합형 JN 스위트 납품 후 30일 (동일 오류 한정)
-             신규 기능 추가·문구/디자인 변경은 별도 견적 또는 JN 케어 월 구독 연결 · JN 케어는 월 구독 상품으로 무상 보완과 별개 */
+   supportNote: 지원 환경(맥 엑셀 포함) · taxNote: 크몽 공식 지출 증빙 규칙(2026-12-30 확정)
+   warranty: 무상 보완 기준 — 8종 구성: 단품 6종(장부·오토주문·오토문의·마진레이더·미니봇·쇼룸) 14일 ·
+             통합형 JN 스위트 30일 · 월 구독 JN 케어 30일 이용권(무상 보완과 별개)
+             full: 8종 한눈에 보기 문장 · exclude: 무상 보완 제외 범위 공통 문장(FAQ·안내 동일)
+             boundary: 신규 기능 추가·문구/디자인 변경은 별도 견적 또는 JN 케어 월 구독 */
 window.JN_POLICY = {
   priceBasis: '시작가 = 가장 낮은 단계 기준 · 범위가 커지면 시트 수·채널 수·수정 횟수·기간이 늘어나 단계가 올라갑니다 · 최종 금액은 무료 1차 진단에서 포함 범위와 함께 안내',
   warranty: {
@@ -52,15 +55,18 @@ window.JN_POLICY = {
     suiteDays: 30,
     single: '납품 후 14일 동일 오류 무상 수정',
     suite: '납품 후 30일 동일 오류 무상 수정',
-    singleGroup: '단품 JN 6종(장부·오토주문·오토문의·마진레이더·미니봇·쇼룸)',
+    singleGroup: '단품 6종(장부·오토주문·오토문의·마진레이더·미니봇·쇼룸)',
     suiteGroup: '통합형 JN 스위트',
-    boundary: '신규 기능 추가·문구/디자인 변경은 별도 견적 또는 JN 케어 월 구독으로 안내',
-    careNote: 'JN 케어는 월간 점검·유지보수 월 구독 상품으로 무상 보완 기간과 별개'
+    careGroup: '월 구독 JN 케어 30일 이용권',
+    full: '단품 6종(장부·오토주문·오토문의·마진레이더·미니봇·쇼룸) 14일 · 통합형 JN 스위트 30일 · 월 구독 JN 케어 30일 이용권',
+    exclude: '무상 보완 제외: 플랫폼 양식 변경 · 새 채널 추가 · 고객 파일 형식 변경 · 수정 횟수 초과(별도 견적) · 신규 기능 추가·문구/디자인 변경(별도 견적 또는 JN 케어 월 구독)',
+    boundary: '무상 보완 제외: 플랫폼 양식 변경 · 새 채널 추가 · 고객 파일 형식 변경 · 수정 횟수 초과(별도 견적) · 신규 기능 추가·문구/디자인 변경(별도 견적 또는 JN 케어 월 구독)',
+    careNote: 'JN 케어는 월 구독 상품(30일 이용권 · 약정 없음)으로 무상 보완 기간과 별개'
   },
   scopeInclude: [
     '견적서에 적힌 작업 범위',
     '동봉 가이드 PDF와 3단계 사용법',
-    '납품 후 14일 동일 오류 무상 수정 (단품 JN 6종 · 확정 범위 내 추가 비용 0원)',
+    '납품 후 14일 동일 오류 무상 수정 (단품 6종 — 장부·오토주문·오토문의·마진레이더·미니봇·쇼룸 · 확정 범위 내 추가 비용 0원)',
     '납품 후 원본 시트·결과물 소유권'
   ],
   scopeIncludeSuite: [
@@ -77,7 +83,7 @@ window.JN_POLICY = {
   ],
   scopeExclude: [
     '플랫폼 양식 변경 대응',
-    '고객 파일 형식 변경·신규 채널 추가',
+    '고객 파일 형식 변경·새 채널 추가',
     '신규 기능 추가·문구/디자인 변경(별도 견적 또는 JN 케어 월 구독)',
     '수정 횟수 초과(별도 견적)',
     '외부 도구 구독료(고객 계정 기준)'
@@ -90,7 +96,7 @@ window.JN_POLICY = {
   ],
   privacyRetention: '상담 종료 후 1년(법령 의무 보존 제외)',
   supportNote: '지원 환경: 엑셀 2016 이상·구글시트 기준 · 맥(Mac) 엑셀에서도 열 수 있으며 일부 버전은 기능 차이가 있어 구글시트 사용을 권장',
-  taxNote: '개인(비사업자) 판매자로 세금계산서 발행 불가 · 결제는 크몽 안전결제'
+  taxNote: '개인(비사업자) 판매자로 주문 금액 세금계산서 발행 불가 · 카드 결제는 신용카드 매출전표, 무통장·계좌이체는 현금영수증(의뢰인 사후 신청, 결제 후 5일 이내 · 둘 다 지출 증빙용, 매입세액공제 불가) · 크몽 구매 수수료(주문 금액의 4.5%) 세금계산서만 결제 단계에서 신청 가능(매입세액공제 가능) · 결제는 크몽 안전결제'
 };
 
 window.JN_CATALOG = [
@@ -137,6 +143,9 @@ window.JN_CATALOG = [
     demoVideoUrl: 'https://www.youtube.com/shorts/FsaR_M-6Hfw',
     demoVideoLabel: 'JN 장부 26초 데모',
     demoVideoDur: '26초',
+    beforeAfter: 'assets/ba-sheet-16x9.jpg',
+    beforeAfterAlt: 'JN 장부 전후 비교 — 수작업 엑셀 정산 40~60분이 JN 장부 자동 계산 월 30분으로 바뀐 주문정산 시트 5행 (가상 예시 데이터 · 시간은 가정 기준)',
+    beforeAfterCaption: '정산 마감 40~60분 → 월 30분 · 주문정산 노란 칸 입력만 하면 수수료·정산금액·순이익·마진율 자동 계산 (가상 예시 데이터 · 시간은 가정 기준)',
     inquiryTask: '손익·마진 대시보드',
     inquiryNote: '문의: JN 장부 (셀러 정산·마진 엑셀 템플릿)'
   },
@@ -182,6 +191,9 @@ window.JN_CATALOG = [
     demoVideoUrl: 'https://www.youtube.com/shorts/Z5Z95vzyV8w',
     demoVideoLabel: 'JN 오토주문 25초 데모',
     demoVideoDur: '25초',
+    beforeAfter: 'assets/ba-order-16x9.jpg',
+    beforeAfterAlt: 'JN 오토주문 전후 비교 — 수작업 정산 파일 정리 1시간이 자동 적재 5분으로 바뀐 「정산·주문 정리」 시트 5행 (가상 예시 데이터 · 시간은 가정 기준)',
+    beforeAfterCaption: '정산 파일 정리 1시간 → 5분 · 정산·주문 파일을 구글시트로 자동 적재 (가상 예시 데이터 · 시간은 가정 기준)',
     inquiryTask: '정산·마진 정리',
     inquiryNote: '문의: JN 오토주문 (주문·정산 자동화 세팅)'
   },
@@ -227,6 +239,9 @@ window.JN_CATALOG = [
     demoVideoUrl: 'https://www.youtube.com/shorts/XzUAn5765xg',
     demoVideoLabel: 'JN 오토문의 25초 데모',
     demoVideoDur: '25초',
+    beforeAfter: 'assets/ba-desk-16x9.jpg',
+    beforeAfterAlt: 'JN 오토문의 전후 비교 — 수작업 문의 정리 1시간이 자동 정리 5분으로 바뀐 문의 분류·답장 초안 시트, 답장 초안은 DELUXE 이상 (가상 예시 데이터 · 시간은 가정 기준)',
+    beforeAfterCaption: '문의 정리 1시간 → 5분 · 답장 초안은 「검토대기」로만 저장, 자동 발송 0건 (DELUXE 이상 · 가상 예시 데이터 · 시간은 가정 기준)',
     inquiryTask: '문의·메일 정리',
     inquiryNote: '문의: JN 오토문의 (고객 문의 자동 분류·답장 초안 세팅)'
   },
@@ -237,8 +252,8 @@ window.JN_CATALOG = [
     kind: '정산·장부',
     category: 'ledger',
     type: '웹앱 · 적자 경고등',
-    status: 'review',
-    kmongUrl: null,
+    status: 'live',
+    kmongUrl: 'https://kmong.com/gig/998326',
     warrantyDays: 14,
     subtitle: '정산 CSV를 끌어다 놓으면 팔수록 적자인 상품·정산 누락·이번 달 실순이익을 3개의 경고등으로 보여 주는 셀러 마진 웹앱',
     audience: '주문 100건 이상 셀러 · 엑셀 수식보다 “올리면 결과”를 원하는 분',
@@ -268,8 +283,11 @@ window.JN_CATALOG = [
     windowUrl: 'demo · JN 마진레이더 · 적자 경고등 웹앱',
     caption: '「이번 달 먼저 볼 3개」 + 「얼마에 팔면 남나」 시뮬레이터 (가상 샘플 데이터)',
     demoBadge: '가상 샘플 데이터',
+    beforeAfter: 'assets/ba-radar-16x9.jpg',
+    beforeAfterAlt: 'JN 마진레이더 전후 비교 — 수작업 적자 상품 찾기 월 2~3시간이 자동 진단 3분으로 바뀐 적자·정산 누락 경고 화면 (가상 예시 데이터 · 시간은 가정 기준)',
+    beforeAfterCaption: '적자 상품 찾기 월 2~3시간 → 3분 · 정산 CSV를 끌어다 놓으면 3개 경고등 (가상 예시 데이터 · 시간은 가정 기준)',
     inquiryTask: '정산·마진 정리',
-    inquiryNote: '사전 문의: JN 마진레이더'
+    inquiryNote: '문의: JN 마진레이더'
   },
   {
     id: 'bot',
@@ -278,8 +296,8 @@ window.JN_CATALOG = [
     kind: '문의·응대',
     category: 'inquiry',
     type: '카톡·웹 AI 미니봇',
-    status: 'review',
-    kmongUrl: null,
+    status: 'live',
+    kmongUrl: 'https://kmong.com/gig/998441',
     warrantyDays: 14,
     subtitle: '자주 묻는 질문은 버튼으로 1초에 답하고, 복잡한 문의만 AI 초안·구글시트 ‘검토대기’로 접수',
     audience: '하루 문의 10~100건 — 학원·미용실·펜션·카페·소규모 셀러',
@@ -309,8 +327,11 @@ window.JN_CATALOG = [
     windowUrl: 'demo · JN 미니봇 (손님 채팅 + 사장님 시트)',
     caption: '왼쪽 손님 채팅 · 오른쪽 사장님 통합 허브 시트 (가상 매장 샘플 데이터)',
     demoBadge: '가상 샘플 데이터',
+    beforeAfter: 'assets/ba-bot-16x9.jpg',
+    beforeAfterAlt: 'JN 미니봇 전후 비교 — 손으로 직접 응대하던 하루 90분이 버튼 FAQ 15개와 AI 답장 초안으로 하루 5~10분이 된 화면 (가상 예시 데이터 · 시간은 가정 기준)',
+    beforeAfterCaption: '같은 질문 응대 하루 90분 → 5~10분 · 버튼 FAQ 15개 즉답 + 애매한 문의만 AI 초안 (가상 예시 데이터 · 시간은 가정 기준)',
     inquiryTask: '문의·메일 정리',
-    inquiryNote: '사전 문의: JN 미니봇'
+    inquiryNote: '문의: JN 미니봇'
   },
   {
     id: 'showroom',
@@ -319,8 +340,8 @@ window.JN_CATALOG = [
     kind: '웹·랜딩',
     category: 'web',
     type: '원페이지 문의·예약 랜딩',
-    status: 'review',
-    kmongUrl: null,
+    status: 'live',
+    kmongUrl: 'https://kmong.com/gig/998579',
     warrantyDays: 14,
     subtitle: '모바일 최적화 원페이지 랜딩을 무료 HTTPS 주소로 열어 드리고, 문의·예약은 구글시트에 자동 저장',
     audience: '동네 학원·1인 매장·강사·컨설턴트 — 홈페이지가 없거나 월 빌더 요금이 부담스러운 분',
@@ -350,8 +371,11 @@ window.JN_CATALOG = [
     windowUrl: 'demo · JN 쇼룸 (가상 매장) 원페이지 랜딩',
     caption: '가상 매장 「소담당」으로 만든 예시 템플릿 (가상 샘플 데이터)',
     demoBadge: '가상 샘플 데이터',
+    beforeAfter: 'assets/ba-showroom-16x9.jpg',
+    beforeAfterAlt: 'JN 쇼룸 전후 비교 — 보낼 링크 없음에서 1페이지 랜딩(무료 HTTPS 주소 · 월 유지비 0원)으로 바뀐 화면 (가상 예시 데이터 · 매장 「소담당」은 가상 예시)',
+    beforeAfterCaption: '보낼 링크 없음 → 1페이지 랜딩 · 문의·예약 폼 → 구글시트 한 줄 · 무료 HTTPS 주소 · 월 유지비 0원 (가상 예시 데이터)',
     inquiryTask: '웹 랜딩·전용 폼',
-    inquiryNote: '사전 문의: JN 쇼룸 (원페이지 문의·예약 랜딩)'
+    inquiryNote: '문의: JN 쇼룸 (원페이지 문의·예약 랜딩)'
   },
   {
     id: 'care',
@@ -360,8 +384,8 @@ window.JN_CATALOG = [
     kind: '구독·관리',
     category: 'care',
     type: '월간 점검·유지보수 구독',
-    status: 'review',
-    kmongUrl: null,
+    status: 'live',
+    kmongUrl: 'https://kmong.com/gig/1003638',
     warrantyDays: null,
     subtitle: '만들어 둔 시트·자동화·봇·랜딩을 매달 10항목으로 미리 점검하고, 소소한 변경까지 반영하는 1개월 이용권',
     audience: 'JN 제품을 쓰는 1인 사장님·셀러 — 만들어 둔 자동화를 관리할 사람이 없는 분',
@@ -392,8 +416,11 @@ window.JN_CATALOG = [
     windowUrl: 'demo · JN 케어 · D-3 월간 점검 리포트 템플릿',
     caption: '월간 점검 리포트 템플릿 (가상 매장 「○○미용실」 샘플 데이터)',
     demoBadge: '가상 샘플 데이터',
+    beforeAfter: 'assets/ba-care-16x9.jpg',
+    beforeAfterAlt: 'JN 케어 전후 비교 — 고장 나서 연락하는 사후 대응에서 매달 먼저 점검하는 월간 점검으로 바뀐 화면 (가상 예시 데이터)',
+    beforeAfterCaption: '고장 나서 연락 → 매달 먼저 점검 · 표준 체크리스트 10항목 + D-3 리포트 · 약정·자동결제 없음 (가상 예시 데이터)',
     inquiryTask: '기타',
-    inquiryNote: '사전 문의: JN 케어 (월간 점검·유지보수 구독)'
+    inquiryNote: '문의: JN 케어 (월간 점검·유지보수 구독)'
   },
   {
     id: 'suite',
@@ -402,15 +429,15 @@ window.JN_CATALOG = [
     kind: '패키지',
     category: 'suite',
     type: '올인원 통합 허브',
-    status: 'review',
-    kmongUrl: null,
+    status: 'live',
+    kmongUrl: 'https://kmong.com/gig/1003706',
     warrantyDays: 30,
     subtitle: '랜딩·문의·카톡 봇·정산 자동화·적자 경고등·월간 점검을 하나로 묶은 JN 통합 패키지',
     audience: '업체 3~4곳에 따로 맡기다 포기한 1인 브랜드·셀러 — 한 번에 끝내고 싶은 대표·사장님',
-    outcome: '마스터 시트 4탭 통합 설계 · 단계별 검수 게이트 · 통합 테스트(리허설 15문항) · 우선 케어 + 납품 후 30일 무상 보완',
+    outcome: '통합 마스터 허브 1부(데이터 탭 4개 + 통합 대시보드·설정·안내 = 총 6탭) · 단계별 검수 게이트 · 통합 테스트(리허설 15문항) · 우선 케어 + 납품 후 30일 무상 보완',
     features: [
       '초보자 3단계 가이드 PDF 14쪽',
-      '4탭 통합 마스터 허브 — 주문정산·랜딩문의·카톡봇문의·월간점검',
+      '통합 마스터 허브 1부 — 데이터 탭 4개(랜딩문의·카톡봇문의·주문정산·월간점검) + 통합 대시보드·설정·안내 = 총 6탭',
       '단계별 검수 게이트 3개 · 통합 테스트(리허설 15문항)',
       '합산 정가 그대로 — 번들 할인 0% · 우선 케어 + 납품 후 30일 동일 오류 무상 수정'
     ],
@@ -424,8 +451,8 @@ window.JN_CATALOG = [
     priceNote: '합산 정가 기준 · 번들 할인 0% (개별 정가 합산을 1만 원 단위로 맞춘 정가)',
     steps: [
       { t: '구성 확정', d: 'JN 제품 중 필요한 구성을 고르고(STARTER·BUSINESS·ALL-IN-ONE FLAGSHIP), 단계별 검수 게이트 일정을 정합니다.' },
-      { t: '단계별 검수', d: '승인 전에는 다음 단계를 시작하지 않습니다. 단계마다 실제로 돌아가는 화면을 확인하고 승인합니다.' },
-      { t: '통합 허브로 운영', d: '4탭 통합 대시보드(주문정산·랜딩문의·카톡봇문의·월간점검)에서 문의·정산·점검 KPI를 한눈에 확인합니다.' }
+      { t: '단계별 검수', d: '고객 확인 전에는 다음 단계를 시작하지 않습니다. 단계마다 실제로 돌아가는 화면을 보여 드리고, 확인을 받은 뒤 다음 단계로 넘어갑니다.' },
+      { t: '통합 허브로 운영', d: '통합 대시보드에서 문의·정산·점검 KPI를 한눈에 확인합니다 — 데이터 탭 4개(랜딩문의·카톡봇문의·주문정산·월간점검) + 통합 대시보드·설정·안내 = 총 6탭.' }
     ],
     image: 'assets/demo-hub10.png',
     imageWidth: 1600,
@@ -434,7 +461,10 @@ window.JN_CATALOG = [
     windowUrl: 'demo · JN 스위트 · 통합 마스터 허브',
     caption: '통합 대시보드 (가상 매장 「하루공방」 샘플 데이터 · FLAGSHIP 기준)',
     demoBadge: '가상 샘플 데이터',
+    beforeAfter: 'assets/ba-suite-16x9.jpg',
+    beforeAfterAlt: 'JN 스위트 전후 비교 — 따로따로 6곳에서 통합 마스터 허브 1개로 묶인 통합 대시보드 (가상 예시 데이터 · 가상 매장 샘플 기준)',
+    beforeAfterCaption: '따로따로 6곳 → 통합 마스터 허브 1개(데이터 탭 4개 + 통합 대시보드·설정·안내 = 총 6탭) · 검수 3게이트 · 30일 무상 보완 (가상 예시 데이터 · 가상 매장 샘플 기준)',
     inquiryTask: '기타',
-    inquiryNote: '사전 문의: JN 스위트 (올인원 통합 허브)'
+    inquiryNote: '문의: JN 스위트 (올인원 통합 허브)'
   }
 ];

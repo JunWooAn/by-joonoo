@@ -1,5 +1,5 @@
 /* ==========================================================================
-   BY joonoo — JN site v2.2.2 (light + designed dark theme)
+   BY joonoo — JN site v2.2.3 (light + designed dark theme)
    Light: white / soft gray surface · deep navy ink · one restrained teal accent
    Dark : deep navy canvas · soft slate cards · bright teal accent
    ※ 다크 테마는 prefers-color-scheme: dark 로 전환한다.
@@ -319,9 +319,9 @@ ul, ol { margin: 0; }
 .section-head--center .section-sub { margin-inline: auto; }
 
 /* ---------- Home hero ---------- */
-.hero { padding: clamp(48px, 6.5vw, 92px) 0 clamp(40px, 5vw, 72px); }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: clamp(32px, 4vw, 56px); align-items: center; }
-.hero-inner { max-width: 680px; }
+.hero { padding: clamp(32px, 4.2vw, 60px) 0 clamp(28px, 3.4vw, 48px); }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); grid-template-areas: "copy side" "ba ba"; gap: clamp(20px, 2.4vw, 30px) clamp(32px, 4vw, 56px); align-items: center; }
+.hero-inner { grid-area: copy; max-width: 680px; }
 .hero h1 { margin: 0 0 20px; font-size: clamp(34px, 4.1vw, 52px); line-height: 1.12; }
 .hero h1 em { font-style: normal; color: var(--teal-dark); }
 .hero .lede { max-width: 620px; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.7; }
@@ -340,16 +340,28 @@ ul, ol { margin: 0; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
 .hero-trust {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
-  margin: 20px 0 0;
-  color: var(--muted);
-  font-size: 13.5px;
-  line-height: 1.55;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.4;
 }
-.hero-trust svg { width: 17px; height: 17px; color: var(--teal-dark); flex: none; }
+.hero-trust li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  white-space: nowrap;
+}
+.hero-trust svg { width: 14px; height: 14px; color: var(--teal-dark); flex: none; }
 
-.hero-side { display: grid; gap: 14px; min-width: 0; }
+.hero-side { grid-area: side; display: grid; gap: 14px; min-width: 0; }
 .hero-card { padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-sm); }
 .hero-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .hero-card-label { color: var(--ink); font-size: 13px; font-weight: 700; letter-spacing: -0.01em; }
@@ -373,6 +385,34 @@ ul, ol { margin: 0; }
 .dot { display: inline-block; width: 7px; height: 7px; flex: none; border-radius: 50%; }
 .dot--live { background: var(--teal); }
 .dot--pending { background: #d97706; }
+
+/* ---------- v2.2.3 Hero Before/After (전후 비교 시연) ---------- */
+.hero-ba { grid-area: ba; min-width: 0; }
+.hero-ba-card {
+  display: grid;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  gap: clamp(18px, 2.6vw, 32px);
+  align-items: start;
+  padding: clamp(18px, 2.2vw, 26px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.hero-ba-copy .eyebrow { margin: 0 0 8px; }
+.hero-ba-copy h2 { margin: 0 0 8px; font-size: clamp(20px, 2.1vw, 28px); line-height: 1.2; letter-spacing: -0.03em; }
+.hero-ba-copy .ba-before { color: var(--red); }
+.hero-ba-copy .ba-after { color: var(--teal-dark); }
+.hero-ba-copy p { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.65; }
+.hero-ba-actions { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 14px; }
+.hero-ba-media { margin: 0; min-width: 0; }
+.hero-ba-media img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
+.hero-ba-media figcaption { margin-top: 8px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+/* ---------- v2.2.3 Product Before/After ---------- */
+.ba-figure { margin: 0; max-width: 960px; }
+.ba-figure .shot-btn { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-soft); }
+.ba-figure img { display: block; width: 100%; height: auto; }
 
 /* ---------- Promises (3) ---------- */
 .promises {
@@ -1126,7 +1166,7 @@ html.has-io .reveal.in { opacity: 1; transform: none; }
   .catalog-grid { grid-template-columns: repeat(2, 1fr); }
   .process-grid { grid-template-columns: repeat(2, 1fr); }
   .glossary-grid { grid-template-columns: repeat(2, 1fr); }
-  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "ba" "side"; }
   .hero-inner { max-width: 760px; }
   .hero-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .product-hero { grid-template-columns: minmax(0, 1fr); }
@@ -1207,7 +1247,13 @@ html.has-io .reveal.in { opacity: 1; transform: none; }
   .brand-logo--footer { height: 36px; }
   .mobile-menu.is-open { padding: 8px 18px 18px; }
 
-  .hero { padding-top: 40px; }
+  .hero { padding-top: 32px; }
+  .hero-ba-card { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; }
+  .hero-ba-media { order: -1; }
+  .hero-ba-copy h2 { font-size: 20px; }
+  .hero-ba-copy p { font-size: 13.5px; }
+  .hero-trust { gap: 6px; margin-top: 14px; }
+  .hero-trust li { padding: 3px 9px 3px 7px; font-size: 12px; }
   .hero h1 { font-size: clamp(25px, 6.8vw, 33px); }
   .hero-reassure { align-items: flex-start; font-size: 14px; }
   .hero-side { grid-template-columns: minmax(0, 1fr); }
