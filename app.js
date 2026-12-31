@@ -1,4 +1,4 @@
-/* BY joonoo — JN site v2.2.3 local interactions (no network, no storage) */
+/* BY joonoo — JN site v2.3.0 local interactions (no network, no storage) */
 (function () {
   'use strict';
 
@@ -19,7 +19,8 @@
   var POLICY = window.JN_POLICY || {};
 
   var STATUS_META = {
-    live: { label: '판매중', cls: 'status--live' }
+    live: { label: '판매중', cls: 'status--live' },
+    review: { label: '승인 대기 · 심사 중', cls: 'status--review' }
   };
 
   function statusPill(item) {
@@ -40,21 +41,27 @@
   function windowFrame(item) {
     var badge = esc(item.demoBadge || '가상 샘플 데이터');
     var title = esc(item.name);
-    var img = '<img src="' + esc(item.image) + '" width="' + (item.imageWidth || 1600) + '" height="' + (item.imageHeight || 1000) + '" loading="lazy" decoding="async" alt="' + esc(item.imageAlt || item.name) + '">';
-    var shot = '<button type="button" class="shot-btn" data-lightbox data-src="' + esc(item.image) + '" data-caption="' + esc(item.caption || item.name) + '" data-alt="' + esc(item.imageAlt || item.name) + '" aria-label="' + title + ' 화면 크게 보기">' + img + '<span class="shot-btn-label" aria-hidden="true">크게 보기 ↗</span></button>';
+    var body;
+    if (item.image) {
+      var img = '<img src="' + esc(item.image) + '" width="' + (item.imageWidth || 1600) + '" height="' + (item.imageHeight || 1000) + '" loading="lazy" decoding="async" alt="' + esc(item.imageAlt || item.name) + '">';
+      var shot = '<button type="button" class="shot-btn" data-lightbox data-src="' + esc(item.image) + '" data-caption="' + esc(item.caption || item.name) + '" data-alt="' + esc(item.imageAlt || item.name) + '" aria-label="' + title + ' 화면 크게 보기">' + img + '<span class="shot-btn-label" aria-hidden="true">크게 보기 ↗</span></button>';
+      body = '<div class="window-body">' + shot + '</div>';
+    } else {
+      body = '<div class="window-body"><div class="window-placeholder"><strong>' + title + '</strong><span>크몽 승인을 기다리는 심사 중 상품입니다. 실제 화면은 승인 후 이 자리에 올립니다.</span></div></div>';
+    }
     return '<div class="window">' +
       '<div class="window-bar">' +
         '<span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
         '<span class="window-url">' + esc(item.windowUrl || item.name) + '</span>' +
-        '<span class="window-tag">' + badge + '</span>' +
+        '<span class="window-tag">' + (item.image ? badge : '심사 중') + '</span>' +
       '</div>' +
-      '<div class="window-body">' + shot + '</div>' +
+      body +
     '</div>' +
     (item.caption ? '<p class="shot-caption">' + esc(item.caption) + '</p>' : '');
   }
 
   /* ======================================================================
-     1. Home — JN 8 미니 카드
+     1. Home — JN 10 미니 카드
      ====================================================================== */
   var homeGrid = document.getElementById('home-grid');
   if (homeGrid && ITEMS.length) {
@@ -72,7 +79,7 @@
   }
 
   /* ======================================================================
-     2. Solutions — 필터 + 8종 카드 + 비교표
+     2. Solutions — 필터 + 10종 카드 + 비교표
      ====================================================================== */
   var grid = document.getElementById('catalog-grid');
   var compareRows = document.getElementById('compare-rows');
@@ -89,6 +96,11 @@
         '<img src="' + esc(item.image) + '" width="' + (item.imageWidth || 1600) + '" height="' + (item.imageHeight || 1000) + '" loading="lazy" decoding="async" alt="' + esc(item.imageAlt || item.name) + '">' +
         '<span class="p-card-badge">' + badge + '</span>' +
       '</div>';
+    } else {
+      media = '<div class="p-card-media p-card-media--placeholder">' +
+        '<span class="p-card-badge">크몽 심사 중</span>' +
+        '<p>승인 후 실제 화면과 사례를 이 자리에 올립니다.</p>' +
+      '</div>';
     }
     var tiers = (item.tiers || []).map(function (t) {
       return '<div><span>' + esc(t.label) + '</span><strong>' + esc(t.price) + '</strong></div>';
@@ -97,11 +109,17 @@
     if (item.status === 'live' && item.kmongUrl) {
       actions += '<a class="btn btn-ghost btn-sm" href="' + esc(item.kmongUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(item.name) + ' — 크몽 안전결제 바로가기 (새 탭)">크몽 안전결제 <span aria-hidden="true">↗</span></a>';
     } else {
-      actions += '<a class="btn btn-ghost btn-sm" href="' + esc(inquiryHref(item)) + '" aria-label="' + esc(item.name) + ' — 무료 1차 진단 문의">무료 1차 진단 ' + ARROW + '</a>';
+      actions += '<a class="btn btn-ghost btn-sm" href="' + esc(inquiryHref(item)) + '" aria-label="' + esc(item.name) + ' — 무료 1차 진단으로 먼저 문의">무료 1차 진단으로 먼저 문의 ' + ARROW + '</a>';
+      if (item.externalLinks && item.externalLinks.length) {
+        actions += '<a class="btn btn-ghost btn-sm" href="' + esc(item.externalLinks[0].url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(item.name) + ' — ' + esc(item.externalLinks[0].label) + ' (새 탭)">' + esc(item.externalLinks[0].label) + ' <span aria-hidden="true">↗</span></a>';
+      }
     }
     var note = '';
-    if (item.status === 'live' && item.priceNote) {
-      note = '<p class="p-card-note">' + esc(item.priceNote) + '</p>';
+    if (item.compareLine) {
+      note += '<p class="p-card-note p-card-note--compare"><strong>구분</strong> — ' + esc(item.compareLine) + '</p>';
+    }
+    if (item.priceNote) {
+      note += '<p class="p-card-note">' + esc(item.priceNote) + '</p>';
     }
     return '<article class="p-card" data-id="' + esc(item.id) + '" data-category="' + esc(item.category) + '">' +
       media +
@@ -121,7 +139,10 @@
     if (item.status === 'live' && item.kmongUrl) {
       buy += '<a class="link" href="' + esc(item.kmongUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(item.name) + ' — 크몽 안전결제 바로가기 (새 탭)">크몽 안전결제 <span aria-hidden="true">↗</span></a>';
     } else {
-      buy += '<a class="link" href="' + esc(inquiryHref(item)) + '">무료 1차 진단 ' + ARROW + '</a>';
+      buy += '<a class="link" href="' + esc(inquiryHref(item)) + '">무료 1차 진단으로 먼저 문의 ' + ARROW + '</a>';
+      if (item.externalLinks && item.externalLinks.length) {
+        buy += '<a class="link" href="' + esc(item.externalLinks[0].url) + '" target="_blank" rel="noopener noreferrer">' + esc(item.externalLinks[0].label) + ' <span aria-hidden="true">↗</span></a>';
+      }
     }
     return '<tr data-id="' + esc(item.id) + '" data-category="' + esc(item.category) + '">' +
       '<td data-label="제품"><div><a class="ct-name" href="' + productHref(item) + '">' + esc(item.name) + '</a><span class="ct-kind">' + esc(item.kind || '') + ' · ' + esc(item.type || '') + '</span></div></td>' +
@@ -180,7 +201,7 @@
   }
 
   /* ======================================================================
-     3. Guide — JN 8종 3단계 사용법 카드
+     3. Guide — JN 10종 3단계 사용법 카드
      ====================================================================== */
   var useGrid = document.getElementById('use-grid');
   if (useGrid && ITEMS.length) {
@@ -211,7 +232,7 @@
       productRoot.innerHTML = '<div class="product-missing">' +
         '<p class="eyebrow">JN Product</p>' +
         '<h1>제품을 찾을 수 없습니다</h1>' +
-        '<p>주소의 제품 번호가 올바르지 않습니다. JN 8종 목록에서 다시 선택해 주세요.</p>' +
+        '<p>주소의 제품 번호가 올바르지 않습니다. JN 10종 목록에서 다시 선택해 주세요.</p>' +
         '<div class="other-grid" style="justify-content:center">' + ITEMS.map(function (it) {
           return '<a class="other-chip" href="' + productHref(it) + '">' + esc(it.name) + '</a>';
         }).join('') + '</div>' +
@@ -236,8 +257,18 @@
       primaryCta = '<a class="btn btn-primary btn-lg" href="' + esc(item.kmongUrl) + '" target="_blank" rel="noopener noreferrer" data-kmong aria-label="' + title + ' — 크몽 안전결제 바로가기 (새 탭)">크몽 안전결제 바로가기 <span aria-hidden="true">↗</span></a>';
       secondaryCta = '<a class="btn btn-ghost btn-lg" href="' + esc(inquiryHref(item)) + '">무료 1차 진단</a>';
     } else {
-      primaryCta = '<a class="btn btn-primary btn-lg" href="' + esc(inquiryHref(item)) + '">무료 1차 진단으로 문의하기 ' + ARROW + '</a>';
-      secondaryCta = '<a class="btn btn-ghost btn-lg" href="solutions.html">JN 8종 보기 ' + ARROW + '</a>';
+      primaryCta = '<a class="btn btn-primary btn-lg" href="' + esc(inquiryHref(item)) + '">무료 1차 진단으로 먼저 문의 ' + ARROW + '</a>';
+      secondaryCta = '<a class="btn btn-ghost btn-lg" href="solutions.html">JN 10종 보기 ' + ARROW + '</a>';
+    }
+
+    var linkNote = '';
+    if (item.compareLine) {
+      linkNote += '<p class="product-meta product-meta--compare"><strong>상품 구분</strong> · ' + esc(item.compareLine) + '</p>';
+    }
+    if (Array.isArray(item.externalLinks) && item.externalLinks.length) {
+      linkNote += '<p class="product-meta product-meta--links"><strong>바로가기</strong> · ' + item.externalLinks.map(function (l) {
+        return '<a class="inline-link" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + ' <span aria-hidden="true">↗</span></a>';
+      }).join(' · ') + (item.linksNote ? ' · ' + esc(item.linksNote) : '') + '</p>';
     }
 
     var media = windowFrame(item);
@@ -262,12 +293,13 @@
     if (item.priceNote) tierNotes += '<p class="tier-note">' + esc(item.priceNote) + '</p>';
     if (item.benefit) tierNotes += '<p class="tier-note tier-note--benefit">' + esc(item.benefit) + '</p>';
     if (POLICY.priceBasis) tierNotes += '<p class="tier-note"><strong>가격 기준</strong> — ' + esc(POLICY.priceBasis) + '</p>';
+    tierNotes += '<p class="tier-note"><strong>안내</strong> — ' + esc(POLICY.disclaimer || '참고용 업무 도구이며 세무·회계·법무 자문이 아닙니다.') + '</p>';
 
     var scopeSection = '';
     var isCare = item.id === 'care';
     var isSuite = item.id === 'suite';
-    var scopeIncList = isCare ? POLICY.scopeIncludeCare : (isSuite ? POLICY.scopeIncludeSuite : POLICY.scopeInclude);
-    var scopeExcList = isCare ? POLICY.scopeExcludeCare : POLICY.scopeExclude;
+    var scopeIncList = item.scopeInclude || (isCare ? POLICY.scopeIncludeCare : (isSuite ? POLICY.scopeIncludeSuite : POLICY.scopeInclude));
+    var scopeExcList = item.scopeExclude || (isCare ? POLICY.scopeExcludeCare : POLICY.scopeExclude);
     if (Array.isArray(scopeIncList) && Array.isArray(scopeExcList)) {
       var scopeInc = scopeIncList.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
       var scopeExc = scopeExcList.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
@@ -286,12 +318,14 @@
     var warrantyExclude = (POLICY.warranty && POLICY.warranty.exclude) || '무상 보완 제외: 플랫폼 양식 변경 · 새 채널 추가 · 고객 파일 형식 변경 · 수정 횟수 초과(별도 견적) · 신규 기능 추가·문구/디자인 변경(별도 견적 또는 JN 케어 월 구독)';
     var warrantyBoundary = (POLICY.warranty && POLICY.warranty.boundary) || warrantyExclude;
     var warrantyMeta = '';
-    if (isCare) {
-      warrantyMeta = '<p class="product-meta product-meta--warranty"><strong>이용 방식</strong> · 월 구독 상품(1개월 이용권 · 약정 없음) · 8종 무상 보완 기준: ' + esc(warrantyFull) + ' · JN 케어는 무상 보완 기간과 별개 · ' + esc(warrantyBoundary) + '</p>';
+    if (item.warrantyText) {
+      warrantyMeta = '<p class="product-meta product-meta--warranty"><strong>무상 보완·이용 안내</strong> · ' + esc(item.warrantyText) + '</p>';
+    } else if (isCare) {
+      warrantyMeta = '<p class="product-meta product-meta--warranty"><strong>이용 방식</strong> · 월 구독 상품(1개월 이용권 · 약정 없음) · 판매중 8종 무상 보완 기준: ' + esc(warrantyFull) + ' · JN 케어는 무상 보완 기간과 별개 · ' + esc(warrantyBoundary) + '</p>';
     } else if (isSuite) {
-      warrantyMeta = '<p class="product-meta product-meta--warranty"><strong>무상 보완</strong> · ' + esc((POLICY.warranty && POLICY.warranty.suite) || '납품 후 30일 동일 오류 무상 수정') + ' (통합형 JN 스위트) · 8종 기준: ' + esc(warrantyFull) + ' · ' + esc(warrantyBoundary) + '</p>';
+      warrantyMeta = '<p class="product-meta product-meta--warranty"><strong>무상 보완</strong> · ' + esc((POLICY.warranty && POLICY.warranty.suite) || '납품 후 30일 동일 오류 무상 수정') + ' (통합형 JN 스위트) · 판매중 8종 기준: ' + esc(warrantyFull) + ' · ' + esc(warrantyBoundary) + '</p>';
     } else {
-      warrantyMeta = '<p class="product-meta product-meta--warranty"><strong>무상 보완</strong> · ' + esc((POLICY.warranty && POLICY.warranty.single) || '납품 후 14일 동일 오류 무상 수정') + ' (단품 6종 · 확정 범위 내 추가 비용 0원) · 8종 기준: ' + esc(warrantyFull) + ' · ' + esc(warrantyBoundary) + '</p>';
+      warrantyMeta = '<p class="product-meta product-meta--warranty"><strong>무상 보완</strong> · ' + esc((POLICY.warranty && POLICY.warranty.single) || '납품 후 14일 동일 오류 무상 수정') + ' (단품 6종 · 확정 범위 내 추가 비용 0원) · 판매중 8종 기준: ' + esc(warrantyFull) + ' · ' + esc(warrantyBoundary) + '</p>';
     }
 
     var steps = (item.steps || []).map(function (s, i) {
@@ -316,9 +350,11 @@
       '</section>';
     }
 
-    var demoCopy = item.demoVideoUrl
-      ? '스크린샷과 ' + esc(item.demoVideoDur || '') + ' 작동 영상은 가상 샘플 데이터로 실행한 결과이며 실제 고객 정보가 아닙니다. 버튼을 누르면 그때 영상만 불러옵니다.'
-      : '스크린샷은 가상 샘플 데이터로 실행한 결과이며 실제 고객 정보가 아닙니다. 이 제품의 작동 영상은 준비 중이고, 무료 진단에서 실제 화면을 먼저 보여 드립니다.';
+    var demoCopy = item.demoNote
+      ? esc(item.demoNote)
+      : (item.demoVideoUrl
+        ? '스크린샷과 ' + esc(item.demoVideoDur || '') + ' 작동 영상은 가상 샘플 데이터로 실행한 결과이며 실제 고객 정보가 아닙니다. 버튼을 누르면 그때 영상만 불러옵니다.'
+        : '스크린샷은 가상 샘플 데이터로 실행한 결과이며 실제 고객 정보가 아닙니다. 이 제품의 작동 영상은 준비 중이고, 무료 진단에서 실제 화면을 먼저 보여 드립니다.');
     var demoActions = videoBtns + '<a class="btn btn-ghost" href="solutions.html">다른 JN 제품 보기 ' + ARROW + '</a>';
 
     var others = ITEMS.map(function (it) {
@@ -342,6 +378,7 @@
           '<div class="product-price-line"><span>시작가</span><strong>' + esc(item.priceFrom) + '</strong><span>· 3단 구성</span></div>' +
           '<div class="product-actions">' + primaryCta + secondaryCta + '</div>' +
           '<p class="product-meta"><strong>동봉 가이드</strong> · ' + esc(item.guide || '') + '</p>' +
+          linkNote +
           warrantyMeta +
         '</div>' +
         '<div class="product-media">' + media + '</div>' +
@@ -402,7 +439,7 @@
     var canon = SITE + 'product.html?id=' + encodeURIComponent(item.id);
     setMeta('link[rel="canonical"]', 'href', canon);
     setMeta('meta[property="og:url"]', 'content', canon);
-    var ogImage = SITE + item.image;
+    var ogImage = SITE + (item.image || 'assets/og-image.png');
     setMeta('meta[property="og:image"]', 'content', ogImage);
     setMeta('meta[property="og:image:secure_url"]', 'content', ogImage);
     setMeta('meta[name="twitter:image"]', 'content', ogImage);
@@ -635,7 +672,10 @@
       hours: 'entry.787877072',
       memo: 'entry.860157395',
       contact: 'entry.92299928'
-    }
+    },
+    /* Google Form Q1 선택지(객관식 8개)에 실제로 있는 값 — 사이트에 새로 추가한 칩(신규 2종 소재)은
+       그대로 보내면 폼이 거부하므로 '기타'로 보내고 실제 선택값을 메모 앞에 붙여 접수한다. */
+    taskOptions: ['정산·마진 정리', '문의·메일 정리', '반복 보고서·파일 취합', '손익·마진 대시보드', '엑셀·시트 자동화', 'n8n·Make 연동', '웹 랜딩·전용 폼', '기타']
   };
   var form = document.getElementById('diagnostic-form');
   var result = document.getElementById('diag-result');
@@ -698,11 +738,15 @@
       buildResult();
       setSending(true);
 
+      var taskInForm = DIAG_FORM.taskOptions.indexOf(task.value) !== -1;
+      var formTask = taskInForm ? task.value : '기타';
+      var formMemo = taskInForm ? memoText : ('[업무 유형] ' + task.value + (memoText ? '\n' + memoText : ''));
+
       var body = new URLSearchParams();
-      body.append(DIAG_FORM.entries.task, task.value);
+      body.append(DIAG_FORM.entries.task, formTask);
       tools.forEach(function (t) { body.append(DIAG_FORM.entries.tools, t); });
       if (hours && hours.value) body.append(DIAG_FORM.entries.hours, hours.value);
-      if (memoText) body.append(DIAG_FORM.entries.memo, memoText);
+      if (formMemo) body.append(DIAG_FORM.entries.memo, formMemo);
       body.append(DIAG_FORM.entries.contact, contactText);
 
       fetch(DIAG_FORM.endpoint, {
