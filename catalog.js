@@ -7,7 +7,7 @@
    v2.3.0 기준: 판매중 8종(live) + 크몽 승인 대기 2종(review)
 
    필드
-   - id            : URL 값 ('sheet' | 'order' | 'desk' | 'radar' | 'bot' | 'showroom' | 'care' | 'suite' | 'open-starter' | 'platform')
+   - id            : URL 값 ('sheet' | 'order' | 'desk' | 'radar' | 'bot' | 'showroom' | 'care' | 'suite' | 'open-starter' | 'jn-platform')
    - name          : 공식 브랜드명 (JN ...)
    - tagline       : 한 줄 카피 (홈 미니 카드·상세 히어로)
    - kind          : 한 줄 분류 (예: '정산·장부')
@@ -527,7 +527,7 @@ window.JN_CATALOG = [
     inquiryNote: '문의: JN 오픈 스타터 (홈페이지·기업 메일·백오피스 세팅 · 크몽 승인 대기)'
   },
   {
-    id: 'platform',
+    id: 'jn-platform',
     name: 'JN 업무 플랫폼',
     tagline: '설치 없이 브라우저에서 로그인해 쓰는 회사 업무 플랫폼 — 견적·미수금·지출 장부·마진 진단을 한 계정에서',
     kind: '회사 업무 도구',
