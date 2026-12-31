@@ -1300,6 +1300,7 @@ html.has-io .reveal.in { opacity: 1; transform: none; }
 
 /* ==========================================================================
    v2.3.0 additions — 크몽 심사 중 2종(승인 대기) · 개인정보처리방침 페이지
+   v2.3.1 — 심사 중 2종 placeholder 모바일 높이 축소(판매중 8종 썸네일 영향 없음)
    ========================================================================== */
 .hero-jn-list li { flex-wrap: wrap; row-gap: 0; }
 .p-card-media--placeholder {
@@ -1308,6 +1309,10 @@ html.has-io .reveal.in { opacity: 1; transform: none; }
   border-bottom: 1px solid var(--line); background: var(--bg-soft); text-align: center;
 }
 .p-card-media--placeholder p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+@media (max-width: 640px) {
+  .p-card-media--placeholder { min-height: 104px; padding: 14px 16px 28px; gap: 4px; }
+  .p-card-media--placeholder p { font-size: 12.5px; line-height: 1.5; }
+}
 .p-card-note--compare { color: var(--ink-2); }
 .p-card-note--compare strong { color: var(--ink); }
 .window-placeholder {

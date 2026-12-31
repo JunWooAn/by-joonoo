@@ -1,10 +1,11 @@
 /* ==========================================================================
-   BY joonoo — JN 카탈로그 10종 (v2.3.0 · 단일 데이터 소스)
+   BY joonoo — JN 카탈로그 10종 (v2.3.1 · 단일 데이터 소스)
    --------------------------------------------------------------------------
    이 파일 하나만 고치면 홈(index.html) · 제품·가격(solutions.html) ·
    제품 상세(product.html?id=...) · 사용법·FAQ(guide.html)가
    모두 자동으로 다시 그려집니다.
-   v2.3.0 기준: 판매중 8종(live) + 크몽 승인 대기 2종(review)
+   v2.3.1 기준: 판매중 8종(live) + 크몽 승인 대기 2종(review)
+   v2.3.1 구분 강조: JN 케어 = 파일형 월간 점검 / JN 업무 플랫폼 = 로그인형 서버 업무 도구 (같은 월 59,000원~ 가격대)
 
    필드
    - id            : URL 값 ('sheet' | 'order' | 'desk' | 'radar' | 'bot' | 'showroom' | 'care' | 'suite' | 'open-starter' | 'jn-platform')
@@ -389,10 +390,10 @@ window.JN_CATALOG = [
   {
     id: 'care',
     name: 'JN 케어',
-    tagline: '만들어 둔 자동화 도구가 늘 제대로 돌아가도록 매달 대신 살펴 드립니다',
+    tagline: '파일형 월간 점검 — 만들어 둔 자동화 도구가 늘 제대로 돌아가도록 매달 대신 살펴 드립니다',
     kind: '구독·관리',
     category: 'care',
-    type: '월간 점검·유지보수 구독',
+    type: '파일형 월간 점검·유지보수 구독',
     status: 'live',
     kmongUrl: 'https://kmong.com/gig/1003638',
     warrantyDays: null,
@@ -529,10 +530,10 @@ window.JN_CATALOG = [
   {
     id: 'jn-platform',
     name: 'JN 업무 플랫폼',
-    tagline: '설치 없이 브라우저에서 로그인해 쓰는 회사 업무 플랫폼 — 견적·미수금·지출 장부·마진 진단을 한 계정에서',
+    tagline: '로그인형 서버 업무 도구 — 설치 없이 브라우저에서 로그인해 쓰는 회사 업무 플랫폼, 견적·미수금·지출 장부·마진 진단을 한 계정에서',
     kind: '회사 업무 도구',
     category: 'office',
-    type: '로그인형 서버 도구 · 월 이용권',
+    type: '로그인형 서버 업무 도구 · 월 이용권',
     status: 'review',
     warrantyDays: null,
     subtitle: '견적서 작성·청구·미수금·입금, 지출 장부, 마진 진단을 브라우저 로그인 한 계정에서 쓰고 언제든 엑셀(.xlsx)로 내려받는 설치 없는 서버형 업무 도구',
