@@ -1,4 +1,4 @@
-/* BY joonoo — JN site v2.3.1 local interactions (no network, no storage) */
+/* BY joonoo — JN site v2.4.0 local interactions (no network, no storage) */
 (function () {
   'use strict';
 
@@ -57,6 +57,7 @@
       '</div>' +
       body +
     '</div>' +
+    (item.image ? '<p class="shot-tap-hint">눌러서 크게 보기</p>' : '') +
     (item.caption ? '<p class="shot-caption">' + esc(item.caption) + '</p>' : '');
   }
 

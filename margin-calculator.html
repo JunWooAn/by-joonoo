@@ -138,8 +138,9 @@
 
         <section class="mc-card mc-result" id="result" aria-live="polite" aria-labelledby="out-title">
           <h2 id="out-title">실마진</h2>
-          <div class="mc-result-main"><strong id="out-margin">10,418</strong><span>원</span></div>
-          <p class="mc-rate">마진율 <b id="out-rate">34.8</b>%</p>
+          <div class="mc-result-main"><strong id="out-margin">10,418</strong><span id="out-margin-unit">원</span></div>
+          <p class="mc-rate" id="out-rate-line">마진율 <b id="out-rate">34.8</b><span class="mc-pct">%</span></p>
+          <p class="mc-rate mc-rate--error" id="out-error" role="alert" hidden></p>
           <ul class="mc-breakdown">
             <li><span>판매가</span><b id="bd-price">29,900원</b></li>
             <li><span>수수료 (<span id="bd-fee-rate">6.63</span>%)</span><b id="bd-fee">-1,982원</b></li>
@@ -181,7 +182,7 @@
     <div class="mc-bar-info">
       <span>실마진</span>
       <strong id="mc-bar-margin">10,418원</strong>
-      <em>· 마진율 <b id="mc-bar-rate">34.8</b>%</em>
+      <em id="mc-bar-rate-wrap">· 마진율 <b id="mc-bar-rate">34.8</b><span class="mc-pct">%</span></em>
     </div>
     <a class="btn btn-primary btn-sm" href="#result" id="mc-bar-jump">결과 보기 ↓</a>
   </div>
@@ -217,7 +218,7 @@
       <div class="footer-bottom">
         <span>© 2027 BY joonoo. All rights reserved.</span>
         <span class="footer-note">크몽 안전결제 · JN 10종(판매중 8 · 심사 중 2) · 무료 1차 진단</span>
-        <span class="mono">운영 중 · v2.3.1</span>
+        <span class="mono">운영 중 · v2.4.0</span>
       </div>
     </div>
   </footer>
@@ -231,7 +232,10 @@
       var fee = document.getElementById('fee');
       var result = document.getElementById('result');
       var outMargin = document.getElementById('out-margin');
+      var outMarginUnit = document.getElementById('out-margin-unit');
       var outRate = document.getElementById('out-rate');
+      var outRateLine = document.getElementById('out-rate-line');
+      var outError = document.getElementById('out-error');
       var bdPrice = document.getElementById('bd-price');
       var bdFee = document.getElementById('bd-fee');
       var bdFeeRate = document.getElementById('bd-fee-rate');
@@ -241,10 +245,20 @@
       var bar = document.getElementById('mc-mobile-bar');
       var barMargin = document.getElementById('mc-bar-margin');
       var barRate = document.getElementById('mc-bar-rate');
+      var barRateWrap = document.getElementById('mc-bar-rate-wrap');
 
+      function rawNum(el) {
+        var s = String(el.value).replace(/,/g, '').trim();
+        if (s === '') return NaN;
+        var v = Number(s);
+        return isFinite(v) ? v : NaN;
+      }
       function num(el) {
-        var v = parseFloat(String(el.value).replace(/,/g, ''));
+        var v = rawNum(el);
         return isFinite(v) && v >= 0 ? v : 0;
+      }
+      function rateText(v) {
+        return String(Math.round(v * 100) / 100);
       }
       function won(n) {
         var r = Math.round(n);
@@ -259,23 +273,59 @@
         }
       }
       function calc() {
-        var p = num(price), c = num(cost), s = num(ship);
-        var fr = Math.min(100, Math.max(0, isFinite(parseFloat(fee.value)) ? parseFloat(fee.value) : 0));
+        var pRaw = rawNum(price), c = num(cost), s = num(ship);
+        var fRaw = rawNum(fee);
+        var priceValid = isFinite(pRaw) && pRaw >= 1;
+        var feeValid = !isFinite(fRaw) || (fRaw >= 0 && fRaw <= 100);
+        var fr = isFinite(fRaw) ? fRaw : 0;
+        var errorMsg = '';
+        if (!priceValid) errorMsg = '계산 불가 · 판매가를 1원 이상 입력해 주세요';
+        else if (!feeValid) errorMsg = '계산 불가 · 수수료율은 0% 이상 100% 이하로 입력해 주세요';
+        price.classList.toggle('is-invalid', !priceValid);
+        if (priceValid) price.removeAttribute('aria-invalid'); else price.setAttribute('aria-invalid', 'true');
+        fee.classList.toggle('is-invalid', !feeValid);
+        if (feeValid) fee.removeAttribute('aria-invalid'); else fee.setAttribute('aria-invalid', 'true');
+        syncChips();
+
+        if (errorMsg) {
+          /* 범위 밖 입력: 표시값과 계산값이 어긋나지 않도록 계산을 멈추고 오류만 안내한다 */
+          result.classList.add('is-invalid');
+          result.classList.remove('is-negative');
+          outMargin.textContent = '—';
+          if (outMarginUnit) outMarginUnit.hidden = true;
+          if (outRateLine) outRateLine.hidden = true;
+          if (outError) { outError.textContent = errorMsg; outError.hidden = false; }
+          bdPrice.textContent = priceValid ? won(pRaw) : '—';
+          bdFeeRate.textContent = isFinite(fRaw) ? rateText(fRaw) : '0';
+          bdFee.textContent = '—';
+          bdCost.textContent = '-' + Math.abs(c).toLocaleString('ko-KR') + '원';
+          bdShip.textContent = '-' + Math.abs(s).toLocaleString('ko-KR') + '원';
+          if (barMargin) barMargin.textContent = '계산 불가';
+          if (barRateWrap) barRateWrap.hidden = true;
+          if (bar) bar.classList.remove('is-negative');
+          return;
+        }
+
+        var p = pRaw;
         var feeAmt = Math.round(p * fr / 100);
         var margin = p - c - s - feeAmt;
-        var rate = p > 0 ? (margin / p * 100) : 0;
+        var rate = margin / p * 100;
+        result.classList.remove('is-invalid');
+        if (outMarginUnit) outMarginUnit.hidden = false;
+        if (outRateLine) outRateLine.hidden = false;
+        if (outError) { outError.hidden = true; outError.textContent = ''; }
         outMargin.textContent = Math.round(margin).toLocaleString('ko-KR');
         outRate.textContent = rate.toFixed(1);
         if (barMargin) barMargin.textContent = won(margin);
         if (barRate) barRate.textContent = rate.toFixed(1);
+        if (barRateWrap) barRateWrap.hidden = false;
         if (bar) bar.classList.toggle('is-negative', margin < 0);
         bdPrice.textContent = won(p);
         bdFee.textContent = '-' + Math.abs(feeAmt).toLocaleString('ko-KR') + '원';
-        bdFeeRate.textContent = fr.toFixed(2).replace(/\.?0+$/, '');
+        bdFeeRate.textContent = rateText(fr);
         bdCost.textContent = '-' + Math.abs(c).toLocaleString('ko-KR') + '원';
         bdShip.textContent = '-' + Math.abs(s).toLocaleString('ko-KR') + '원';
         result.classList.toggle('is-negative', margin < 0);
-        syncChips();
       }
       [price, cost, ship, fee].forEach(function (el) {
         el.addEventListener('input', calc);
