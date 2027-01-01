@@ -1,4 +1,4 @@
-/* BY joonoo — JN site v2.4.0 local interactions (no network, no storage) */
+/* BY joonoo — JN site v2.4.1 local interactions (no network, no storage) */
 (function () {
   'use strict';
 

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   BY joonoo — JN site v2.4.0 (light + designed dark theme)
+   BY joonoo — JN site v2.4.1 (light + designed dark theme)
    Light: white / soft gray surface · deep navy ink · one restrained teal accent
    Dark : deep navy canvas · soft slate cards · bright teal accent
    ※ 다크 테마는 prefers-color-scheme: dark 로 전환한다.
@@ -1078,7 +1078,8 @@ textarea { min-height: 112px; resize: vertical; }
 .mc-rate b { color: var(--teal-dark); font-weight: 700; }
 .mc-result.is-negative .mc-rate b { color: var(--red); }
 /* v2.4.0 — 범위 밖 입력(판매가 0원 이하·수수료율 0% 미만/100% 초과) 안내 */
-.mc-rate--error { color: var(--red); font-size: 14.5px; font-weight: 700; line-height: 1.55; }
+/* v2.4.1 — 한글 어절(입력해·주세요)이 줄 끝에서 쪼개지 않도록 keep-all (390px 모바일) */
+.mc-rate--error { color: var(--red); font-size: 14.5px; font-weight: 700; line-height: 1.55; word-break: keep-all; overflow-wrap: break-word; }
 .mc-result.is-invalid { background: var(--red-bg-soft); border-color: var(--red-line); }
 .mc-result.is-invalid .mc-result-main strong { color: var(--red); }
 .mc-result.is-invalid .mc-breakdown { border-top-color: var(--red-line); }
