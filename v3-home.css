@@ -123,7 +123,9 @@ html.v3-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-p
 }
 .v3-header__inner { display: flex; align-items: center; gap: 20px; height: 64px; }
 .v3-brand { display: inline-flex; align-items: center; flex: none; }
-.v3-brand img { height: 28px; width: auto; }
+/* 다크모드 헤더 로고는 화이트 단색 SVG(by-joonoo-wordmark-a-white.svg)를 그대로 쓴다.
+   filter를 걸면 삼성 인터넷·크롬 강제 다크모드가 필터 결과를 다시 반전해 로고가 검게 묻힌다. */
+.v3-brand img { height: 28px; width: auto; filter: none; }
 .v3-nav { display: flex; align-items: center; gap: 6px; margin-left: 18px; }
 .v3-nav__link {
   position: relative; padding: 8px 12px; border-radius: 8px;
@@ -259,9 +261,11 @@ html.v3-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-p
   transition: background-color .16s ease;
 }
 .v3-news__item a:hover { background: var(--v3-bg-soft); }
+/* 배지 너비를 58px로 고정해 '플랫폼'(3자)·'홈페이지'(4자) 어느 줄이든 제목·날짜 시작점이 같게 한다. */
 .v3-news__tag {
-  flex: none; display: inline-flex; align-items: center; height: 24px; padding: 0 9px;
-  border-radius: 6px; font-size: 12px; font-weight: 700; line-height: 1;
+  flex: none; display: inline-flex; align-items: center; justify-content: center; text-align: center;
+  width: 58px; height: 24px; padding: 0 4px;
+  border-radius: 6px; font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap;
   background: var(--v3-accent-soft); color: var(--v3-accent);
 }
 .v3-news__tag--platform { background: var(--v3-ready-bg); color: var(--v3-ready-ink); }
@@ -324,7 +328,7 @@ html.v3-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-p
   .v3-area__icon svg { width: 18px; height: 18px; }
   .v3-area__title { margin-top: 0; font-size: 15px; }
   .v3-area__desc { margin-top: 1px; font-size: 12.5px; line-height: 1.4; }
-  .v3-news__item a { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: center; padding: 12px 2px; }
+  .v3-news__item a { display: grid; grid-template-columns: 58px minmax(0, 1fr); column-gap: 10px; align-items: center; padding: 12px 2px; }
   .v3-news__tag { grid-column: 1; grid-row: 1; }
   .v3-news__title { grid-column: 2; grid-row: 1; font-size: 14.5px; word-break: keep-all; text-wrap: balance; }
   .v3-news__date { grid-column: 2; grid-row: 2; display: block; margin-left: 0; margin-top: 4px; font-size: 12px; }
