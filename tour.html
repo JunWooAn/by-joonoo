@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ko" class="v3-html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>JN 업무 플랫폼 둘러보기 체험 투어 — BY joonoo</title>
+  <meta name="description" content="가상의 회사 ‘한빛스튜디오’ 화면으로 JN 업무 플랫폼의 다섯 화면을 직접 눌러 보는 체험용 투어입니다. 실제 저장·전송은 되지 않습니다.">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b131d">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/jn-symbol-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/jn-symbol-64.png">
+  <link rel="icon" type="image/svg+xml" href="assets/jn-symbol.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <link rel="canonical" href="https://junwooan.github.io/by-joonoo/tour.html">
+  <meta property="og:url" content="https://junwooan.github.io/by-joonoo/tour.html">
+  <meta property="og:title" content="JN 업무 플랫폼 둘러보기 체험 투어 — BY joonoo">
+  <meta property="og:description" content="한빛스튜디오의 가상 화면으로 대시보드·청구서 전환·입금 관리·도장 A4·장부 마진을 직접 눌러 보세요.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="BY joonoo">
+  <meta property="og:image" content="https://junwooan.github.io/by-joonoo/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="JN 업무 플랫폼 둘러보기 체험 투어 — BY joonoo">
+  <meta name="twitter:description" content="한빛스튜디오의 가상 화면으로 JN 업무 플랫폼 다섯 화면을 직접 눌러 보세요.">
+  <meta name="twitter:image" content="https://junwooan.github.io/by-joonoo/assets/og-image.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="v3-home.css">
+  <link rel="stylesheet" href="v3-tour.css">
+  <!--
+    tour.html은 정적 체험 화면입니다.
+    - 서버 DB·API·폼 전송·브라우저 저장소 호출 0건 (모든 값은 메모리에만 존재)
+    - 추적 스크립트(GA4/Clarity) 미포함 — 배포 시에도 이 페이지는 무추적으로 유지합니다.
+  -->
+</head>
+<body class="v3-body v3-body--tour">
+  <a class="v3-skip" href="#v3-main">본문으로 바로 가기</a>
+
+  <!-- ===== 상단 헤더 (홈과 동일) ===== -->
+  <header class="v3-header">
+    <div class="v3-container v3-header__inner">
+      <a class="v3-brand" href="index.html" aria-label="BY joonoo 홈">
+        <picture>
+          <source srcset="assets/by-joonoo-wordmark-a-dark-clean.svg" media="(prefers-color-scheme: dark)">
+          <img src="assets/by-joonoo-wordmark-a-clean.svg" alt="BY joonoo" width="95" height="28">
+        </picture>
+      </a>
+      <nav class="v3-nav" aria-label="주요 메뉴">
+        <a class="v3-nav__link" href="tour.html" aria-current="page">플랫폼</a>
+        <a class="v3-nav__link" href="solutions.html">제품</a>
+        <a class="v3-nav__link" href="margin-calculator.html">무료 도구</a>
+        <a class="v3-nav__link" href="guide.html">가이드</a>
+      </nav>
+      <div class="v3-header__actions">
+        <a class="v3-btn v3-btn--ghost v3-btn--sm v3-header__login" href="https://jn-platform.vercel.app/login" target="_blank" rel="noopener">플랫폼 로그인</a>
+        <button class="v3-burger" type="button" aria-expanded="false" aria-controls="v3-drawer" aria-label="메뉴 열기">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="v3-drawer" id="v3-drawer" hidden>
+      <nav class="v3-drawer__nav" aria-label="모바일 메뉴">
+        <a href="tour.html" aria-current="page">플랫폼</a>
+        <a href="solutions.html">제품</a>
+        <a href="margin-calculator.html">무료 도구</a>
+        <a href="guide.html">가이드</a>
+      </nav>
+      <a class="v3-btn v3-btn--accent v3-drawer__login" href="https://jn-platform.vercel.app/login" target="_blank" rel="noopener">플랫폼 로그인</a>
+    </div>
+  </header>
+
+  <main id="v3-main">
+    <!-- ===== 안내 ===== -->
+    <section class="v3-tour__intro" aria-labelledby="v3-tour-title">
+      <div class="v3-container">
+        <p class="v3-tour__eyebrow">JN 업무 플랫폼 · 둘러보기</p>
+        <h1 class="v3-tour__title" id="v3-tour-title">눌러 보는 체험 투어</h1>
+        <p class="v3-tour__desc">가상의 회사 ‘한빛스튜디오’ 화면으로 다섯 단계를 직접 눌러 보세요. 숫자와 상태 배지가 바로 바뀝니다.</p>
+        <p class="v3-tour__notice" role="note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+          체험용 가상 화면입니다 · 실제 저장·전송되지 않습니다
+        </p>
+      </div>
+    </section>
+
+    <!-- ===== 스텝 탭 5 ==== -->
+    <div class="v3-tour__bar">
+      <div class="v3-container">
+        <div class="v3-tour__tabs" role="tablist" aria-label="체험 투어 단계">
+          <button class="v3-tour__tab" type="button" role="tab" id="v3-tab-1" aria-controls="v3-panel-1" aria-selected="true" data-step="1">
+            <span class="v3-tour__num">1</span><span class="v3-tour__label">대시보드<span class="v3-tour__sub"> (오늘 받을 돈)</span></span>
+          </button>
+          <button class="v3-tour__tab" type="button" role="tab" id="v3-tab-2" aria-controls="v3-panel-2" aria-selected="false" data-step="2" tabindex="-1">
+            <span class="v3-tour__num">2</span><span class="v3-tour__label">견적서→청구서 전환</span>
+          </button>
+          <button class="v3-tour__tab" type="button" role="tab" id="v3-tab-3" aria-controls="v3-panel-3" aria-selected="false" data-step="3" tabindex="-1">
+            <span class="v3-tour__num">3</span><span class="v3-tour__label">입금·미수 관리</span>
+          </button>
+          <button class="v3-tour__tab" type="button" role="tab" id="v3-tab-4" aria-controls="v3-panel-4" aria-selected="false" data-step="4" tabindex="-1">
+            <span class="v3-tour__num">4</span><span class="v3-tour__label">빨간 도장 A4 PDF 미리보기</span>
+          </button>
+          <button class="v3-tour__tab" type="button" role="tab" id="v3-tab-5" aria-controls="v3-panel-5" aria-selected="false" data-step="5" tabindex="-1">
+            <span class="v3-tour__num">5</span><span class="v3-tour__label">장부·마진 요약</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 스텝 화면 ===== -->
+    <section class="v3-tour__stage" aria-label="체험 화면">
+      <div class="v3-container">
+        <noscript><p class="v3-noscript">이 체험 투어는 브라우저의 자바스크립트가 켜져 있어야 단계를 바꿔 볼 수 있습니다. 첫 화면은 그대로 보실 수 있습니다.</p></noscript>
+
+        <!-- ① 대시보드 -->
+        <div class="v3-tour__panel" id="v3-panel-1" role="tabpanel" aria-labelledby="v3-tab-1">
+          <div class="v3-app">
+            <div class="v3-app__bar">
+              <span class="v3-app__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="v3-app__name">한빛스튜디오 · JN 업무 플랫폼</span>
+              <span class="v3-app__badge">체험 모드 · 가상 데이터</span>
+            </div>
+            <div class="v3-app__body">
+              <div class="v3-ph">
+                <div>
+                  <h2 class="v3-ph__title">대시보드</h2>
+                  <p class="v3-ph__sub">2027년 1월 2일 (토) · 오늘 받을 돈을 먼저 보여 드립니다.</p>
+                </div>
+                <button class="v3-mini" type="button" data-action="reset-all">처음 상태로</button>
+              </div>
+              <div class="v3-kpis">
+                <div class="v3-kpi v3-kpi--hero">
+                  <div class="v3-kpi__label">오늘 받을 돈</div>
+                  <div class="v3-kpi__value" id="kpi-today" aria-live="polite">₩1,240,000</div>
+                  <div class="v3-kpi__sub" id="kpi-today-sub">입금 대기 2건</div>
+                </div>
+                <div class="v3-kpi">
+                  <div class="v3-kpi__label">미수금</div>
+                  <div class="v3-kpi__value" id="kpi-unpaid" aria-live="polite">₩1,768,000</div>
+                  <div class="v3-kpi__sub" id="kpi-unpaid-sub">받을 돈 잔액 · 3건</div>
+                </div>
+                <div class="v3-kpi">
+                  <div class="v3-kpi__label">이번 달 매출</div>
+                  <div class="v3-kpi__value">₩8,420,000</div>
+                  <div class="v3-kpi__sub">2027년 1월</div>
+                </div>
+                <div class="v3-kpi">
+                  <div class="v3-kpi__label">예상 마진</div>
+                  <div class="v3-kpi__value">₩4,637,400</div>
+                  <div class="v3-kpi__sub">마진율 55.1%</div>
+                </div>
+              </div>
+              <p class="v3-try">아래 입금 확인 버튼을 눌러 보세요.</p>
+              <div class="v3-list v3-list--mt" id="today-list"></div>
+              <div class="v3-list__foot" id="today-foot"></div>
+            </div>
+          </div>
+          <div class="v3-stepnav">
+            <button class="v3-next" type="button" data-action="next" data-next="2">다음 단계 →</button>
+          </div>
+        </div>
+
+        <!-- ② 견적서 → 청구서 전환 -->
+        <div class="v3-tour__panel" id="v3-panel-2" role="tabpanel" aria-labelledby="v3-tab-2" hidden>
+          <div class="v3-app">
+            <div class="v3-app__bar">
+              <span class="v3-app__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="v3-app__name">한빛스튜디오 · JN 업무 플랫폼</span>
+              <span class="v3-app__badge">체험 모드 · 가상 데이터</span>
+            </div>
+            <div class="v3-app__body">
+              <div class="v3-ph">
+                <div>
+                  <h2 class="v3-ph__title">견적서 → 청구서 전환</h2>
+                  <p class="v3-ph__sub">견적서 한 장을 청구서로 바꾸면 미수금과 입금·미수 관리에 바로 반영됩니다.</p>
+                </div>
+                <button class="v3-mini" type="button" data-action="reset-quote">견적으로 되돌리기</button>
+              </div>
+              <div class="v3-doc">
+                <div class="v3-doc__head">
+                  <div>
+                    <span class="v3-badge v3-badge--wait" id="q-badge">견적서</span>
+                    <h3 class="v3-doc__title" id="q-title">견적서</h3>
+                    <p class="v3-doc__meta" id="q-meta">번호 <strong id="q-no">Q-2027-0102</strong> · 견적일 2027-01-02</p>
+                  </div>
+                  <dl class="v3-doc__info">
+                    <div><dt>거래처</dt><dd>달빛카페</dd></div>
+                    <div><dt id="q-due-label">견적 유효기간</dt><dd id="q-due">2027-01-16</dd></div>
+                  </dl>
+                </div>
+                <div class="v3-doc__body">
+                  <table class="v3-table">
+                    <caption>견적 항목</caption>
+                    <thead><tr><th scope="col">항목</th><th scope="col" class="v3-num">수량</th><th scope="col" class="v3-num">금액</th></tr></thead>
+                    <tbody>
+                      <tr><td>브랜드 아이덴티티 패키지</td><td class="v3-num">1식</td><td class="v3-num">₩1,800,000</td></tr>
+                      <tr><td>명함·리플릿 인쇄물</td><td class="v3-num">2종</td><td class="v3-num">₩320,000</td></tr>
+                    </tbody>
+                  </table>
+                  <div class="v3-doc__sum">
+                    <span>공급가액 <b>₩2,120,000</b></span>
+                    <span>부가세 <b>₩212,000</b></span>
+                    <span class="v3-doc__total">합계 <strong>₩2,332,000</strong></span>
+                  </div>
+                </div>
+                <div class="v3-doc__actions">
+                  <button class="v3-act v3-act--lg" type="button" data-action="convert" id="q-convert">청구서로 전환</button>
+                  <span class="v3-ph__hint" id="q-hint">전환하면 번호가 B-2027-0102로 바뀌고 입금 기한이 정해집니다.</span>
+                </div>
+              </div>
+              <div class="v3-result" id="q-result" role="status" hidden>
+                <p class="v3-result__text">청구서 <strong>B-2027-0102</strong>가 장부에 반영되었습니다. 미수금에 <strong>₩2,332,000</strong>이 더해졌어요. ① 대시보드와 ③ 입금·미수 관리에서도 확인해 보세요.</p>
+                <div class="v3-result__actions">
+                  <button class="v3-act" type="button" data-action="goto" data-step="1">① 대시보드에서 보기</button>
+                  <button class="v3-act" type="button" data-action="goto" data-step="3">③ 입금·미수 관리 보기</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="v3-stepnav">
+            <button class="v3-next" type="button" data-action="next" data-next="3">다음 단계 →</button>
+          </div>
+        </div>
+
+        <!-- ③ 입금·미수 관리 -->
+        <div class="v3-tour__panel" id="v3-panel-3" role="tabpanel" aria-labelledby="v3-tab-3" hidden>
+          <div class="v3-app">
+            <div class="v3-app__bar">
+              <span class="v3-app__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="v3-app__name">한빛스튜디오 · JN 업무 플랫폼</span>
+              <span class="v3-app__badge">체험 모드 · 가상 데이터</span>
+            </div>
+            <div class="v3-app__body">
+              <div class="v3-ph">
+                <div>
+                  <h2 class="v3-ph__title">입금·미수 관리</h2>
+                  <p class="v3-ph__sub">청구서마다 입금 처리하거나 되돌리면 받을 돈 잔액이 바로 다시 계산됩니다.</p>
+                </div>
+                <button class="v3-mini" type="button" data-action="remind">미수 알림 문구 만들기</button>
+              </div>
+              <div class="v3-stats">
+                <div class="v3-stat v3-stat--accent">
+                  <div class="v3-stat__label">받을 돈 잔액</div>
+                  <div class="v3-stat__value" id="st-balance" aria-live="polite">₩1,768,000</div>
+                </div>
+                <div class="v3-stat">
+                  <div class="v3-stat__label">오늘 도래</div>
+                  <div class="v3-stat__value" id="st-today" aria-live="polite">₩1,240,000</div>
+                </div>
+                <div class="v3-stat">
+                  <div class="v3-stat__label">입금 완료</div>
+                  <div class="v3-stat__value" id="st-paid" aria-live="polite">₩0</div>
+                </div>
+              </div>
+              <div class="v3-chips" role="group" aria-label="청구서 상태 필터">
+                <button class="v3-chip" type="button" data-action="filter" data-filter="all" aria-pressed="true">전체 <b id="fc-all">4</b></button>
+                <button class="v3-chip" type="button" data-action="filter" data-filter="unpaid" aria-pressed="false">미수 <b id="fc-unpaid">3</b></button>
+                <button class="v3-chip" type="button" data-action="filter" data-filter="paid" aria-pressed="false">입금 완료 <b id="fc-paid">0</b></button>
+              </div>
+              <div class="v3-list" id="inv-list"></div>
+              <div class="v3-reminder" id="inv-reminder" hidden>
+                <div class="v3-reminder__label">미수 알림 문구 · 복사해서 보내 보세요</div>
+                <p class="v3-reminder__text" id="inv-reminder-text"></p>
+              </div>
+            </div>
+          </div>
+          <div class="v3-stepnav">
+            <button class="v3-next" type="button" data-action="next" data-next="4">다음 단계 →</button>
+          </div>
+        </div>
+
+        <!-- ④ 빨간 도장 A4 PDF 미리보기 -->
+        <div class="v3-tour__panel" id="v3-panel-4" role="tabpanel" aria-labelledby="v3-tab-4" hidden>
+          <div class="v3-app">
+            <div class="v3-app__bar">
+              <span class="v3-app__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="v3-app__name">한빛스튜디오 · JN 업무 플랫폼</span>
+              <span class="v3-app__badge">체험 모드 · 가상 데이터</span>
+            </div>
+            <div class="v3-app__body">
+              <div class="v3-ph">
+                <div>
+                  <h2 class="v3-ph__title">빨간 도장 A4 PDF 미리보기</h2>
+                  <p class="v3-ph__sub">문서 종류와 직인 날인을 바꿔 보며 A4 인쇄 모습을 확인합니다.</p>
+                </div>
+              </div>
+              <div class="v3-stamp-grid">
+                <div class="v3-stamp-ctrl">
+                  <div class="v3-field">
+                    <span class="v3-field__label" id="doc-label">문서 종류</span>
+                    <div class="v3-seg" role="group" aria-labelledby="doc-label">
+                      <button type="button" data-action="doc" data-doc="청구서" aria-pressed="true">청구서</button>
+                      <button type="button" data-action="doc" data-doc="견적서" aria-pressed="false">견적서</button>
+                      <button type="button" data-action="doc" data-doc="거래명세서" aria-pressed="false">거래명세서</button>
+                    </div>
+                  </div>
+                  <label class="v3-switch"><input type="checkbox" id="st-stamp" checked><span class="v3-switch__track"></span><span>자동 직인 날인</span></label>
+                  <label class="v3-switch"><input type="checkbox" id="st-guide" checked><span class="v3-switch__track"></span><span>A4 여백선 표시</span></label>
+                  <p class="v3-note">여기는 화면 미리보기입니다. 실제 PDF 저장과 인쇄는 JN 업무 플랫폼에서 진행됩니다.</p>
+                </div>
+                <div class="v3-paper-stage">
+                  <div class="v3-paper" id="paper" role="group" aria-label="한빛스튜디오 청구서 A4 미리보기">
+                    <div class="v3-paper__margin" aria-hidden="true"></div>
+                    <div class="v3-paper__head">
+                      <span class="v3-paper__title" id="paper-title">청구서</span>
+                      <span class="v3-paper__no" id="paper-no">B-2027-0102</span>
+                    </div>
+                    <p class="v3-paper__to">수신: <strong>달빛카페</strong> 귀하</p>
+                    <table class="v3-paper__tbl">
+                      <thead><tr><th scope="col">항목</th><th scope="col" class="r">수량</th><th scope="col" class="r">금액</th></tr></thead>
+                      <tbody>
+                        <tr><td>브랜드 아이덴티티 패키지</td><td class="r">1식</td><td class="r">1,800,000</td></tr>
+                        <tr><td>명함·리플릿 인쇄물</td><td class="r">2종</td><td class="r">320,000</td></tr>
+                      </tbody>
+                    </table>
+                    <div class="v3-paper__total"><span>합계 (부가세 포함)</span><strong>₩2,332,000</strong></div>
+                    <p class="v3-paper__note">입금 기한 2027-01-15 · 입금 계좌 가상 계좌(체험용)</p>
+                    <div class="v3-paper__foot">
+                      <div class="v3-paper__issuer">공급자<strong>한빛스튜디오</strong>가상 회사 · 체험용 문서</div>
+                      <div class="v3-seal" id="paper-seal" aria-hidden="true"><span>한빛<br>스튜디오</span></div>
+                    </div>
+                    <div class="v3-paper__guide">A4 · 인쇄 여백 15mm</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="v3-stepnav">
+            <button class="v3-next" type="button" data-action="next" data-next="5">다음 단계 →</button>
+          </div>
+        </div>
+
+        <!-- ⑤ 장부·마진 요약 -->
+        <div class="v3-tour__panel" id="v3-panel-5" role="tabpanel" aria-labelledby="v3-tab-5" hidden>
+          <div class="v3-app">
+            <div class="v3-app__bar">
+              <span class="v3-app__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="v3-app__name">한빛스튜디오 · JN 업무 플랫폼</span>
+              <span class="v3-app__badge">체험 모드 · 가상 데이터</span>
+            </div>
+            <div class="v3-app__body">
+              <div class="v3-ph">
+                <div>
+                  <h2 class="v3-ph__title">장부·마진 요약</h2>
+                  <p class="v3-ph__sub">2027년 1월 · 한빛스튜디오. 상품별 매출에서 원가와 수수료를 빼 실제 마진을 냅니다.</p>
+                </div>
+                <button class="v3-mini" type="button" data-action="reset-all">처음 상태로</button>
+              </div>
+              <div class="v3-kpis">
+                <div class="v3-kpi">
+                  <div class="v3-kpi__label">이번 달 매출</div>
+                  <div class="v3-kpi__value" id="lg-sales">₩8,420,000</div>
+                  <div class="v3-kpi__sub">4개 상품</div>
+                </div>
+                <div class="v3-kpi">
+                  <div class="v3-kpi__label">원가</div>
+                  <div class="v3-kpi__value" id="lg-cost">₩3,530,000</div>
+                  <div class="v3-kpi__sub">재료·외주</div>
+                </div>
+                <div class="v3-kpi">
+                  <div class="v3-kpi__label">결제 수수료</div>
+                  <div class="v3-kpi__value" id="lg-fee">₩252,600</div>
+                  <div class="v3-kpi__sub">매출의 3%</div>
+                </div>
+                <div class="v3-kpi v3-kpi--hero">
+                  <div class="v3-kpi__label">마진</div>
+                  <div class="v3-kpi__value" id="lg-margin">₩4,637,400</div>
+                  <div class="v3-kpi__sub" id="lg-rate">마진율 55.1%</div>
+                </div>
+              </div>
+              <div class="v3-chips">
+                <button class="v3-chip" type="button" data-action="sort" data-sort="default" aria-pressed="true">기본 순</button>
+                <button class="v3-chip" type="button" data-action="sort" data-sort="rate" aria-pressed="false">마진율 높은 순</button>
+                <button class="v3-chip" type="button" data-action="sort" data-sort="sales" aria-pressed="false">매출 큰 순</button>
+                <div class="v3-chips__end">
+                  <label class="v3-switch"><input type="checkbox" id="lg-fee-toggle" checked><span class="v3-switch__track"></span><span>수수료 포함</span></label>
+                </div>
+              </div>
+              <div class="v3-ledger-wrap">
+                <table class="v3-table v3-ledger">
+                  <caption>상품별 장부·마진 요약</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">상품</th>
+                      <th scope="col" class="v3-num">매출</th>
+                      <th scope="col" class="v3-num v3-col-cost">원가</th>
+                      <th scope="col" class="v3-num v3-col-fee">수수료</th>
+                      <th scope="col" class="v3-num">마진</th>
+                      <th scope="col" class="v3-num">마진율</th>
+                    </tr>
+                  </thead>
+                  <tbody id="lg-body"></tbody>
+                  <tfoot id="lg-foot"></tfoot>
+                </table>
+              </div>
+              <div class="v3-ledger-cards" id="lg-cards" aria-label="상품별 장부·마진 요약"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 하단 CTA ===== -->
+    <section class="v3-tour__cta" aria-labelledby="v3-cta-title">
+      <div class="v3-container">
+        <div class="v3-cta-box">
+          <div>
+            <h2 id="v3-cta-title">우리 회사 업무에 바로 적용해 볼까요?</h2>
+            <p>실제 자료 없이 도입 전에 궁금한 점부터 편하게 물어보세요.</p>
+          </div>
+          <div class="v3-cta-box__actions">
+            <a class="v3-btn v3-btn--accent" href="diagnostic.html?note=JN%20%EC%97%85%EB%AC%B4%20%ED%94%8C%EB%9E%AB%ED%8F%BC%20%EB%AC%B8%EC%9D%98">JN 업무 플랫폼 문의하기</a>
+            <a class="v3-btn v3-btn--outline" href="solutions.html">전체 제품 보기</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== 다크 최소 푸터 (홈과 동일) ===== -->
+  <footer class="v3-footer">
+    <div class="v3-container">
+      <div class="v3-footer__inner">
+        <div class="v3-footer__brand">
+          <img src="assets/by-joonoo-wordmark-a-dark-clean.svg" alt="BY joonoo" width="88" height="26">
+          <p>업무 자동화와 서버형 플랫폼을 만듭니다.</p>
+        </div>
+        <nav class="v3-footer__links" aria-label="바닥글 링크">
+          <a href="privacy.html">개인정보처리방침</a>
+          <a href="https://byjoonoo.tistory.com/" target="_blank" rel="noopener">티스토리</a>
+          <a href="https://www.youtube.com/@byjoonoo" target="_blank" rel="noopener">유튜브</a>
+          <a href="https://kmong.com/@byjoonoo" target="_blank" rel="noopener">크몽</a>
+        </nav>
+      </div>
+      <div class="v3-footer__bottom">
+        <span>© 2027 BY joonoo</span>
+        <span>세무·회계·법률 자문이 아닙니다.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* ---------- 모바일 메뉴 드로어 (홈과 동일) ---------- */
+    (function () {
+      var btn = document.querySelector('.v3-burger');
+      var drawer = document.getElementById('v3-drawer');
+      var header = document.querySelector('.v3-header');
+      if (!btn || !drawer) return;
+      function setOpen(open) {
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        btn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+        drawer.hidden = !open;
+      }
+      btn.addEventListener('click', function () { setOpen(drawer.hidden); });
+      drawer.addEventListener('click', function (e) { if (e.target.closest('a')) setOpen(false); });
+      document.addEventListener('click', function (e) { if (!drawer.hidden && !header.contains(e.target)) setOpen(false); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !drawer.hidden) { setOpen(false); btn.focus(); } });
+      window.addEventListener('resize', function () { if (window.innerWidth > 860 && !drawer.hidden) setOpen(false); });
+    })();
+
+    /* ---------- 체험 투어: 100% 프론트엔드 정적 가상 데이터 ----------
+       서버 호출·폼 전송·브라우저 저장소를 쓰지 않는다.
+       모든 상태는 이 스크립트의 메모리(state)에만 있다가 새로 고침하면 사라진다. */
+    (function () {
+      'use strict';
+
+      var invoices = [
+        { key: 'b1231', no: 'B-2026-1231', client: '초록책방', amount: 520000, due: '1/2 (오늘)', today: true },
+        { key: 'b1230', no: 'B-2026-1230', client: '푸른공방', amount: 720000, due: '1/2 (오늘)', today: true },
+        { key: 'b1229', no: 'B-2026-1229', client: '하늘꽃집', amount: 528000, due: '1/5', today: false },
+        { key: 'q0102', no: 'Q-2027-0102', billedNo: 'B-2027-0102', client: '달빛카페', amount: 2332000, due: '1/15', today: false, quote: true }
+      ];
+      var ledger = [
+        { name: '브랜드 패키지', sales: 3520000, cost: 1320000, feeRate: 0.03 },
+        { name: '굿즈 세트', sales: 1440000, cost: 890000, feeRate: 0.03 },
+        { name: '명함·리플릿', sales: 1880000, cost: 780000, feeRate: 0.03 },
+        { name: '로고·리뉴얼', sales: 1580000, cost: 540000, feeRate: 0.03 }
+      ];
+      var DEFAULTS = { paid: {}, converted: false, filter: 'all', sort: 'default', fee: true, stamp: true, guide: true, doc: '청구서' };
+      var state = { paid: {}, converted: false, filter: 'all', sort: 'default', fee: true, stamp: true, guide: true, doc: '청구서' };
+
+      var $ = function (id) { return document.getElementById(id); };
+      var won = function (n) { return '₩' + Math.round(n).toLocaleString('ko-KR'); };
+      var pct = function (n) { return (Math.round(n * 10) / 10).toFixed(1) + '%'; };
+      var sum = function (list, pick) { return list.reduce(function (a, b) { return a + (pick ? pick(b) : b.amount); }, 0); };
+      var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+      function billed(inv) { return !inv.quote || state.converted; }
+      function invNo(inv) { return (inv.quote && state.converted) ? inv.billedNo : inv.no; }
+      function unpaidBilled() { return invoices.filter(function (i) { return billed(i) && !state.paid[i.key]; }); }
+
+      /* ===== ① 대시보드 ===== */
+      function renderDash() {
+        var todays = invoices.filter(function (i) { return i.today; });
+        var todayUnpaid = todays.filter(function (i) { return billed(i) && !state.paid[i.key]; });
+        var todayDue = sum(todayUnpaid);
+        var paidToday = sum(todays.filter(function (i) { return state.paid[i.key]; }));
+        $('kpi-today').textContent = won(todayDue);
+        $('kpi-today-sub').textContent = todayUnpaid.length ? ('입금 대기 ' + todayUnpaid.length + '건') : '오늘 받을 돈을 모두 받았습니다';
+        var open = unpaidBilled();
+        $('kpi-unpaid').textContent = won(sum(open));
+        $('kpi-unpaid-sub').textContent = '받을 돈 잔액 · ' + open.length + '건';
+
+        $('today-list').innerHTML = todays.map(function (i) {
+          var paid = !!state.paid[i.key];
+          return '<div class="v3-row' + (paid ? ' is-paid' : '') + '">' +
+            '<div class="v3-row__main"><div class="v3-row__name">' + esc(i.client) + '</div>' +
+            '<div class="v3-row__meta">' + esc(i.no) + ' · 기한 ' + esc(i.due) + '</div></div>' +
+            '<div class="v3-row__amt">' + won(i.amount) + '</div>' +
+            '<div class="v3-row__end"><span class="v3-badge ' + (paid ? 'v3-badge--done' : 'v3-badge--wait') + '">' + (paid ? '입금 완료' : '입금 대기') + '</span>' +
+            '<button class="v3-act' + (paid ? ' v3-act--ghost' : '') + '" type="button" data-action="pay" data-key="' + i.key + '">' + (paid ? '되돌리기' : '입금 확인') + '</button></div></div>';
+        }).join('');
+
+        $('today-foot').innerHTML =
+          '<span>오늘 입금 완료 <strong>' + won(paidToday) + '</strong></span>' +
+          '<span>남은 금액 <strong>' + won(todayDue) + '</strong></span>';
+      }
+
+      /* ===== ② 견적서 → 청구서 ===== */
+      function renderQuote() {
+        var badge = $('q-badge'), title = $('q-title'), meta = $('q-meta'), btn = $('q-convert'), hint = $('q-hint'), result = $('q-result');
+        if (state.converted) {
+          badge.className = 'v3-badge v3-badge--done';
+          badge.textContent = '청구서 발행됨';
+          title.textContent = '청구서';
+          meta.innerHTML = '번호 <strong id="q-no">B-2027-0102</strong> · 청구일 2027-01-02';
+          $('q-due-label').textContent = '입금 기한';
+          $('q-due').textContent = '2027-01-15';
+          btn.textContent = '청구서 발행 완료 ✓';
+          btn.disabled = true;
+          hint.hidden = true;
+          result.hidden = false;
+        } else {
+          badge.className = 'v3-badge v3-badge--wait';
+          badge.textContent = '견적서';
+          title.textContent = '견적서';
+          meta.innerHTML = '번호 <strong id="q-no">Q-2027-0102</strong> · 견적일 2027-01-02';
+          $('q-due-label').textContent = '견적 유효기간';
+          $('q-due').textContent = '2027-01-16';
+          btn.textContent = '청구서로 전환';
+          btn.disabled = false;
+          hint.hidden = false;
+          result.hidden = true;
+        }
+      }
+
+      /* ===== ③ 입금·미수 관리 ===== */
+      function buildReminder() {
+        var open = unpaidBilled();
+        if (!open.length) return '지금은 미수 건이 없습니다. 모든 청구서가 입금 완료되었어요.';
+        var t = open[0];
+        return [
+          '안녕하세요, ' + t.client + ' 담당자님. 한빛스튜디오입니다.',
+          invNo(t) + ' 청구서 금액 ' + won(t.amount) + '의 입금 기한이 ' + t.due.replace(' (오늘)', '') + '입니다.',
+          '확인 부탁드립니다. 감사합니다.'
+        ].join('\n');
+      }
+      function renderInvoices() {
+        var open = unpaidBilled();
+        var paidList = invoices.filter(function (i) { return !!state.paid[i.key]; });
+        $('st-balance').textContent = won(sum(open));
+        $('st-today').textContent = won(sum(invoices.filter(function (i) { return i.today && billed(i) && !state.paid[i.key]; })));
+        $('st-paid').textContent = won(sum(paidList));
+        $('fc-all').textContent = invoices.length;
+        $('fc-unpaid').textContent = open.length;
+        $('fc-paid').textContent = paidList.length;
+        Array.prototype.forEach.call(document.querySelectorAll('[data-action="filter"]'), function (c) {
+          c.setAttribute('aria-pressed', c.getAttribute('data-filter') === state.filter ? 'true' : 'false');
+        });
+
+        var rows = invoices.filter(function (i) {
+          if (state.filter === 'paid') return !!state.paid[i.key];
+          if (state.filter === 'unpaid') return billed(i) && !state.paid[i.key];
+          return true;
+        });
+
+        if (!rows.length) {
+          $('inv-list').innerHTML = '<div class="v3-empty">조건에 맞는 청구서가 없습니다. 다른 상태를 눌러 보세요.</div>';
+        } else {
+          $('inv-list').innerHTML = rows.map(function (i) {
+            var paid = !!state.paid[i.key];
+            var quoteOnly = i.quote && !state.converted;
+            var badge, act;
+            if (quoteOnly) {
+              badge = '<span class="v3-badge v3-badge--quote">견적 단계</span>';
+              act = '<button class="v3-act v3-act--ghost" type="button" data-action="goto" data-step="2">②에서 전환</button>';
+            } else if (paid) {
+              badge = '<span class="v3-badge v3-badge--done">입금 완료</span>';
+              act = '<button class="v3-act v3-act--ghost" type="button" data-action="pay" data-key="' + i.key + '">되돌리기</button>';
+            } else {
+              badge = '<span class="v3-badge v3-badge--wait">미수</span>';
+              act = '<button class="v3-act" type="button" data-action="pay" data-key="' + i.key + '">입금 처리</button>';
+            }
+            var meta = invNo(i) + ' · ' + (quoteOnly ? '견적 단계 (청구서 전환 전)' : '기한 ' + i.due);
+            return '<div class="v3-row' + (paid ? ' is-paid' : '') + '">' +
+              '<div class="v3-row__main"><div class="v3-row__name">' + esc(i.client) + '</div>' +
+              '<div class="v3-row__meta">' + esc(meta) + '</div></div>' +
+              '<div class="v3-row__amt">' + won(i.amount) + '</div>' +
+              '<div class="v3-row__end">' + badge + act + '</div></div>';
+          }).join('');
+        }
+        if (!$('inv-reminder').hidden) $('inv-reminder-text').textContent = buildReminder();
+      }
+
+      /* ===== ⑤ 장부·마진 ===== */
+      function renderLedger() {
+        var rows = ledger.map(function (it) {
+          var fee = Math.round(it.sales * it.feeRate);
+          var margin = it.sales - it.cost - (state.fee ? fee : 0);
+          return { name: it.name, sales: it.sales, cost: it.cost, fee: fee, margin: margin, rate: margin / it.sales * 100 };
+        });
+        if (state.sort === 'rate') rows.sort(function (a, b) { return b.rate - a.rate; });
+        if (state.sort === 'sales') rows.sort(function (a, b) { return b.sales - a.sales; });
+
+        var tSales = sum(rows, function (r) { return r.sales; });
+        var tCost = sum(rows, function (r) { return r.cost; });
+        var tFee = sum(rows, function (r) { return r.fee; });
+        var tMargin = sum(rows, function (r) { return r.margin; });
+        $('lg-sales').textContent = won(tSales);
+        $('lg-cost').textContent = won(tCost);
+        $('lg-fee').textContent = state.fee ? won(tFee) : '—';
+        $('lg-margin').textContent = won(tMargin);
+        $('lg-rate').textContent = '마진율 ' + pct(tMargin / tSales * 100);
+
+        $('lg-body').innerHTML = rows.map(function (r) {
+          var feeTxt = state.fee ? won(r.fee) : '—';
+          return '<tr>' +
+            '<td class="v3-td-name"><strong>' + esc(r.name) + '</strong><span class="v3-td-sub">원가 ' + won(r.cost) + ' · 수수료 ' + feeTxt + '</span></td>' +
+            '<td class="v3-num">' + won(r.sales) + '</td>' +
+            '<td class="v3-num v3-col-cost">' + won(r.cost) + '</td>' +
+            '<td class="v3-num v3-col-fee">' + feeTxt + '</td>' +
+            '<td class="v3-num"><strong>' + won(r.margin) + '</strong></td>' +
+            '<td class="v3-num">' + pct(r.rate) + '</td></tr>';
+        }).join('');
+      $('lg-foot').innerHTML = '<tr>' +
+          '<td>합계</td>' +
+          '<td class="v3-num">' + won(tSales) + '</td>' +
+          '<td class="v3-num v3-col-cost">' + won(tCost) + '</td>' +
+          '<td class="v3-num v3-col-fee">' + (state.fee ? won(tFee) : '—') + '</td>' +
+          '<td class="v3-num">' + won(tMargin) + '</td>' +
+          '<td class="v3-num">' + pct(tMargin / tSales * 100) + '</td></tr>';
+
+        /* 모바일 카드형 (표와 같은 데이터) */
+        var cards = rows.map(function (r) {
+          return '<div class="v3-lcard">' +
+            '<div class="v3-lcard__top"><span class="v3-lcard__name">' + esc(r.name) + '</span><span class="v3-lcard__rate">마진율 ' + pct(r.rate) + '</span></div>' +
+            '<div class="v3-lcard__mid"><span>매출 ' + won(r.sales) + '</span><span>원가 ' + won(r.cost) + '</span><span>수수료 ' + (state.fee ? won(r.fee) : '—') + '</span></div>' +
+            '<div class="v3-lcard__margin"><span>마진</span><strong>' + won(r.margin) + '</strong></div>' +
+            '</div>';
+        }).join('');
+        cards += '<div class="v3-lcard v3-lcard--total">' +
+          '<div class="v3-lcard__top"><span class="v3-lcard__name">합계</span><span class="v3-lcard__rate">마진율 ' + pct(tMargin / tSales * 100) + '</span></div>' +
+          '<div class="v3-lcard__mid"><span>매출 ' + won(tSales) + '</span><span>원가 ' + won(tCost) + '</span><span>수수료 ' + (state.fee ? won(tFee) : '—') + '</span></div>' +
+          '<div class="v3-lcard__margin"><span>마진</span><strong>' + won(tMargin) + '</strong></div>' +
+          '</div>';
+        $('lg-cards').innerHTML = cards;
+
+        Array.prototype.forEach.call(document.querySelectorAll('[data-action="sort"]'), function (c) {
+          c.setAttribute('aria-pressed', c.getAttribute('data-sort') === state.sort ? 'true' : 'false');
+        });
+      }
+
+      /* ===== ④ 도장 A4 미리보기 ===== */
+      function renderPaper() {
+        var prefix = state.doc === '청구서' ? 'B' : (state.doc === '견적서' ? 'Q' : 'T');
+        $('paper-title').textContent = state.doc;
+        $('paper-no').textContent = prefix + '-2027-0102';
+        $('paper').classList.toggle('is-noguide', !state.guide);
+        $('paper-seal').classList.toggle('is-off', !state.stamp);
+        Array.prototype.forEach.call(document.querySelectorAll('[data-action="doc"]'), function (b) {
+          b.setAttribute('aria-pressed', b.getAttribute('data-doc') === state.doc ? 'true' : 'false');
+        });
+      }
+
+      function renderAll() { renderDash(); renderQuote(); renderInvoices(); renderLedger(); renderPaper(); }
+
+      function resetAll() {
+        state.paid = {}; state.converted = false; state.filter = 'all'; state.sort = 'default';
+        state.fee = true; state.stamp = true; state.guide = true; state.doc = '청구서';
+        $('st-stamp').checked = true; $('st-guide').checked = true; $('lg-fee-toggle').checked = true;
+        renderAll();
+      }
+
+      /* ===== 클릭 위임 ===== */
+      document.addEventListener('click', function (e) {
+        var el = e.target.closest ? e.target.closest('[data-action]') : null;
+        if (!el || el.disabled) return;
+        var action = el.getAttribute('data-action');
+        if (action === 'pay') {
+          var k = el.getAttribute('data-key');
+          if (state.paid[k]) delete state.paid[k]; else state.paid[k] = true;
+          renderAll();
+        } else if (action === 'next') {
+          setStep(parseInt(el.getAttribute('data-next'), 10));
+          var stageEl = document.querySelector('.v3-tour__stage');
+          if (stageEl && stageEl.scrollIntoView) stageEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (action === 'goto') {
+          setStep(parseInt(el.getAttribute('data-step'), 10));
+        } else if (action === 'convert') {
+          if (!state.converted) { state.converted = true; renderAll(); }
+        } else if (action === 'reset-quote') {
+          state.converted = false; renderAll();
+        } else if (action === 'reset-all') {
+          resetAll();
+        } else if (action === 'filter') {
+          state.filter = el.getAttribute('data-filter'); renderInvoices();
+        } else if (action === 'remind') {
+          $('inv-reminder-text').textContent = buildReminder();
+          $('inv-reminder').hidden = false;
+        } else if (action === 'sort') {
+          state.sort = el.getAttribute('data-sort'); renderLedger();
+        } else if (action === 'doc') {
+          state.doc = el.getAttribute('data-doc'); renderPaper();
+        }
+      });
+
+      $('st-stamp').addEventListener('change', function () { state.stamp = this.checked; renderPaper(); });
+      $('st-guide').addEventListener('change', function () { state.guide = this.checked; renderPaper(); });
+      $('lg-fee-toggle').addEventListener('change', function () { state.fee = this.checked; renderLedger(); });
+      $('inv-list').addEventListener('click', function () { /* 위임 핸들러가 처리 */ });
+
+      /* ===== 스텝 탭 ===== */
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('.v3-tour__tab'));
+      var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute('aria-controls')); });
+
+      function setStep(n, opts) {
+        if (!(n >= 1 && n <= tabs.length)) n = 1;
+        tabs.forEach(function (t, idx) {
+          var on = idx + 1 === n;
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+          t.tabIndex = on ? 0 : -1;
+        });
+        panels.forEach(function (p, idx) { if (p) p.hidden = (idx + 1 !== n); });
+        if (!opts || !opts.silent) {
+          try { window.history.replaceState(null, '', '#step-' + n); } catch (err) { /* file:// 등에서 실패하면 무시 */ }
+        }
+      }
+      tabs.forEach(function (t, idx) {
+        t.addEventListener('click', function () { setStep(idx + 1); });
+        t.addEventListener('keydown', function (e) {
+          var next = null;
+          if (e.key === 'ArrowRight') next = idx + 2 > tabs.length ? 1 : idx + 2;
+          else if (e.key === 'ArrowLeft') next = idx === 0 ? tabs.length : idx;
+          else if (e.key === 'Home') next = 1;
+          else if (e.key === 'End') next = tabs.length;
+          if (next) { e.preventDefault(); setStep(next); tabs[next - 1].focus(); }
+        });
+      });
+      function readHash() {
+        var m = /^#step-([1-9])$/.exec(window.location.hash || '');
+        return m ? parseInt(m[1], 10) : 1;
+      }
+      window.addEventListener('hashchange', function () { setStep(readHash(), { silent: true }); });
+
+      renderAll();
+      setStep(readHash(), { silent: true });
+    })();
+  </script>
+</body>
+</html>
