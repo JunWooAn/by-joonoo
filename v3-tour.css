@@ -55,8 +55,13 @@
 .v3-app__badge { margin-left: auto; font-size: 11.5px; font-weight: 700; letter-spacing: .03em; color: var(--v3-amber-ink); background: var(--v3-amber-soft); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
 .v3-app__body { padding: 24px 26px 26px; }
 
-/* 체험 유도 힌트 + 다음 단계 버튼 */
-.v3-try { margin-top: 14px; font-size: 13px; font-weight: 700; line-height: 1.45; color: var(--v3-accent); }
+/* 체험 유도 힌트(연한 배경 알약 · 밑줄 없음 — 링크로 오인 방지) + 다음 단계 버튼 */
+.v3-try {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 14px; padding: 6px 12px; border-radius: 8px;
+  background: var(--v3-accent-soft); color: var(--v3-accent);
+  font-size: 13px; font-weight: 700; line-height: 1.45; text-decoration: none;
+}
 .v3-stepnav { display: flex; justify-content: flex-end; margin-top: 14px; }
 .v3-next {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
